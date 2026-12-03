@@ -12,7 +12,9 @@ Para hospedar a mesma versão na Vercel ou no Cloudflare Pages, importe o reposi
 
 Com Node.js 22 ou superior, rode `npm ci`, `npm run dev` e, para validar a entrega, `npm run build`. A saída fica em `dist/`.
 
-Edite [src/config/profile.ts](src/config/profile.ts) para ajustar a apresentação, o e-mail, os links profissionais e o domínio. Os contatos aparecem assim que os campos forem preenchidos. Ao definir o hostname, o build preenche o modelo `public/CNAME` na saída `dist/CNAME` e adiciona a URL canônica. O build também gera metadados de SEO e compartilhamento, dados estruturados em JSON-LD e os arquivos `robots.txt` e `sitemap.xml`. Sem domínio próprio, as URLs usam o endereço do GitHub Pages em `pagesUrl`.
+Edite [src/config/profile.ts](src/config/profile.ts) para publicar a foto oficial, os contatos profissionais e os destaques da galeria. Coloque as imagens locais em `public/images/` e use o caminho relativo a `public/`. Os ícones dos canais ainda sem endereço remetem à indicação correspondente na seção Contato. Após preencher os campos, eles abrem o canal direto, e o botão de telefone usa o número internacional em `phone.number` ou o WhatsApp configurado. A fonte Atkinson Hyperlegible do Google Fonts é servida localmente nos quatro estilos usados pelo projeto.
+
+Ao definir o domínio, o build gera `dist/CNAME` e atualiza a URL canônica, os metadados de compartilhamento, os dados estruturados e o sitemap. Sem domínio próprio, usa o endereço GitHub Pages configurado em `pagesUrl`.
 
 ## Planilha e publicação
 
