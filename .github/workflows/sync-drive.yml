@@ -1,0 +1,41 @@
+name: Espelhar Google Drive
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: drive-mirror
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Clonar o repositório
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -c credential.helper='!gh auth git-credential' clone --depth 1 --branch main "https://github.com/$GITHUB_REPOSITORY.git" mirror-checkout
+          git -C mirror-checkout config credential.helper '!gh auth git-credential'
+      - name: Instalar rclone verificado
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          release=https://downloads.rclone.org/v1.76.0
+          archive=rclone-v1.76.0-linux-amd64.zip
+          curl --fail --silent --show-error --retry 3 -O "$release/$archive" -O "$release/SHA256SUMS"
+          grep " $archive$" SHA256SUMS | sha256sum --check
+          unzip -q "$archive"
+          echo "$RUNNER_TEMP/rclone-v1.76.0-linux-amd64" >> "$GITHUB_PATH"
+      - name: Atualizar o espelho
+        shell: bash
+        env:
+          RCLONE_CONFIG_PORTFOLIOS_TOKEN: ${{ secrets.DRIVE_RCLONE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        working-directory: mirror-checkout
+        run: bash scripts/sync-drive.sh
+
