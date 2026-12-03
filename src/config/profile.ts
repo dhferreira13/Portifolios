@@ -3,6 +3,13 @@ export const profile = {
   name: 'Thaís Teixeira',
   role: 'Jornalista',
   institution: { acronym: 'UFG', name: 'Universidade Federal de Goiás' },
+  bio: {
+    introduction: 'Sou Thaís Teixeira, jornalista. Neste portfólio, reúno matérias publicadas e registros do meu trabalho.',
+    background: [
+      'Minha trajetória no jornalismo passa pela Universidade Federal de Goiás (UFG).',
+      'Meu acervo reúne coberturas de esportes e de outros temas de interesse público em Goiás.',
+    ],
+  },
   description: 'Portfólio de Thaís Teixeira, jornalista. Explore o acervo de matérias, reportagens e entrevistas.',
   keywords: ['Thaís Teixeira', 'jornalismo', 'portfólio jornalístico', 'reportagens', 'entrevistas'],
   pagesUrl: 'https://dhferreira13.github.io/Portifolios/',

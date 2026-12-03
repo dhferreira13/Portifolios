@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useScroll } from 'motion/react'
-import { ArrowRight, Mail, MessageCircle, Phone, Search, Menu, X, Copy } from 'lucide-react'
+import { ArrowRight, Mail, MessageCircle, Phone, Search, Menu, X, Copy, Funnel } from 'lucide-react'
 import { profile } from './config/profile'
 import { type Article, deskLabel, desks, livePortfolio, safeUrl, searchKey, snapshot, types } from './portfolio'
 
@@ -58,12 +58,10 @@ function Header() {
           {open ? <X size={23} aria-hidden="true" /> : <Menu size={23} aria-hidden="true" />}
         </button>
         <nav id="main-nav" className="main-nav" data-open={open} aria-label="Navegação principal">
+          <a href="#sobre-mim" onClick={() => setOpen(false)}>Sobre mim</a>
           <a href="#materias" onClick={() => setOpen(false)}>Matérias</a>
           <a href="#galeria" onClick={() => setOpen(false)}>Galeria</a>
           <a href="#contato" onClick={() => setOpen(false)}>Contato</a>
-          <a className="header-phone" href={phoneHref || '#canal-telefone'} onClick={() => setOpen(false)}>
-            <Phone aria-hidden="true" /> {profile.phone.label}
-          </a>
         </nav>
       </div>
     </header>
@@ -212,60 +210,175 @@ function distinct(values: string[]) {
   return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
 }
 
-function ArticleCard({ article, index }: { article: Article; index: number }) {
+function isFeatured(article: Article) {
+  return article.highlight?.trim().toLowerCase() === 'sim'
+}
+
+function ArticleCard({ article, index, wide = false }: { article: Article; index: number; wide?: boolean }) {
   const label = deskLabel(article)
   return (
-    <motion.article layout className="article-card"
+    <motion.article layout className={wide ? 'article-card article-card-wide' : 'article-card'}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, transition: { duration: 0.13 } }}
       transition={{ layout: { type: 'spring', stiffness: 330, damping: 32 }, delay: Math.min(index, 5) * 0.04 }}>
-      <div className="card-meta">
-        {article.highlight === 'Sim' && <span className="badge highlight">Destaque</span>}
-        {article.outlet && <span className="outlet">{article.outlet}</span>}
-        {article.type && <span className="badge type" data-tone={(types.indexOf(article.type) + 4) % 4}>{article.type}</span>}
-        {label && <span className="badge desk" data-tone={(desks.indexOf(article.desk) + 5) % 5}>{label}</span>}
-      </div>
-      <h3>{article.title}</h3>
+      <h4>{article.title}</h4>
       {article.subtitle && <p>{article.subtitle}</p>}
-      {article.url && <a className="read-link" href={article.url} target="_blank" rel="noopener noreferrer"
-        aria-label={`Ler matéria: ${article.title}`}>
-        Ler matéria <ArrowRight size={17} aria-hidden="true" />
-      </a>}
+      <div className="card-footer">
+        <div className="card-meta">
+          {article.outlet && <span className="outlet">{article.outlet}</span>}
+          {article.type && <span className="badge">{article.type}</span>}
+          {label && <span className="badge">{label}</span>}
+          {!wide && isFeatured(article) && <span className="badge highlight">Destaque</span>}
+        </div>
+        {article.url && <a className="read-link" href={article.url} target="_blank" rel="noopener noreferrer"
+          aria-label={`Ler matéria: ${article.title}`}>
+          Ler matéria <ArrowRight size={24} aria-hidden="true" />
+        </a>}
+      </div>
     </motion.article>
+  )
+}
+
+const emptyFilters = { query: '', desk: '', type: '', outlet: '', highlightsOnly: false }
+
+function EditorialArchive({ articles, live }: { articles: Article[]; live: boolean }) {
+  const [filters, setFilters] = useState(emptyFilters)
+  const [draft, setDraft] = useState(emptyFilters)
+  const [expanded, setExpanded] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const filterButton = useRef<HTMLButtonElement>(null)
+  const searchInput = useRef<HTMLInputElement>(null)
+  const archiveTitle = useRef<HTMLHeadingElement>(null)
+  const outlets = distinct(articles.map(article => article.outlet))
+  const custom = distinct(articles.filter(article => article.desk === 'Outros').map(article => article.customDesk))
+  const keywords = searchKey(filters.query).split(/\s+/).filter(Boolean)
+  const indexedArticles = articles.map((article, index) => ({ article, key: `${index}:${article.title}:${article.url}` }))
+  const featured = indexedArticles.filter(({ article }) => isFeatured(article))
+  const results = indexedArticles.filter(({ article }) => {
+    const { desk, type, outlet, highlightsOnly } = filters
+    const matchesDesk = desk.startsWith('custom:') ? article.desk === 'Outros' && article.customDesk === desk.slice(7) : article.desk === desk
+    return (!desk || matchesDesk)
+      && (!type || article.type === type)
+      && (!outlet || article.outlet === outlet)
+      && (!highlightsOnly || isFeatured(article))
+      && keywords.every(word => searchKey([article.title, article.subtitle, article.outlet, article.desk, deskLabel(article)].join(' ')).includes(word))
+  })
+
+  function revealArchive() {
+    setExpanded(true)
+    requestAnimationFrame(() => archiveTitle.current?.focus())
+  }
+
+  return (
+    <section className="archive" id="materias" aria-labelledby="archive-title" tabIndex={-1}>
+      <div className="shell">
+        <div className="section-heading archive-heading">
+          <h2 id="archive-title">Matérias</h2>
+          <button ref={filterButton} className="filter-toggle" type="button" aria-haspopup="dialog" aria-controls="article-filters"
+            onClick={() => {
+              setDraft(filters)
+              if (dialog.current) {
+                dialog.current.returnValue = ''
+                dialog.current.showModal()
+              }
+              searchInput.current?.focus()
+            }}>
+            Filtro <Funnel aria-hidden="true" />
+          </button>
+        </div>
+        <section className="featured" aria-labelledby="featured-title">
+          <h3 id="featured-title">Em Destaque</h3>
+          <div className="featured-list">
+            <AnimatePresence initial={false}>
+              {featured.map(({ article, key }, index) => <ArticleCard key={key} article={article} index={index} wide />)}
+            </AnimatePresence>
+          </div>
+          {!featured.length && <p>Ainda não há matérias marcadas como destaque.</p>}
+        </section>
+        <button className="archive-button" type="button" aria-expanded={expanded} aria-controls="complete-archive"
+          onClick={() => {
+            if (expanded) setExpanded(false)
+            else revealArchive()
+          }}>{expanded ? 'Recolher acervo' : 'Mais matérias'} <ArrowRight size={20} aria-hidden="true" /></button>
+        <section id="complete-archive" className="complete-archive" hidden={!expanded} aria-labelledby="complete-title">
+          <h3 id="complete-title" ref={archiveTitle} tabIndex={-1}>Acervo completo</h3>
+          <div className="result-bar">
+            <p role="status">{results.length} {results.length === 1 ? 'matéria' : 'matérias'}</p>
+            <p className="status"><span data-live={live} />{live ? 'Acervo atualizado automaticamente' : 'Exibindo o acervo salvo'}</p>
+          </div>
+          <div className="article-grid">
+            <AnimatePresence initial={false}>
+              {results.map(({ article, key }, index) => <ArticleCard key={key} article={article} index={index} />)}
+            </AnimatePresence>
+          </div>
+          {!results.length && <p className="empty">{articles.length ? 'Nenhuma matéria encontrada com esses filtros.' : 'As matérias cadastradas na planilha aparecerão aqui.'}</p>}
+        </section>
+
+        <dialog ref={dialog} id="article-filters" className="filter-dialog" aria-labelledby="filter-title"
+          onKeyDown={event => {
+            if (event.key === 'Escape') {
+              event.preventDefault()
+              dialog.current?.close()
+            }
+          }}
+          onClose={event => {
+            if (event.currentTarget.returnValue === 'apply') revealArchive()
+            else filterButton.current?.focus()
+          }}
+          onClick={event => { if (event.currentTarget === event.target) dialog.current?.close() }}>
+          <form className="filters" onSubmit={event => {
+            event.preventDefault()
+            setFilters(draft)
+            dialog.current?.close('apply')
+          }}>
+            <div className="filter-dialog-heading">
+              <h3 id="filter-title">Filtrar matérias</h3>
+              <button className="filter-close" type="button" aria-label="Fechar filtros" onClick={() => dialog.current?.close()}><X size={23} aria-hidden="true" /></button>
+            </div>
+            <div className="search-field">
+              <label htmlFor="archive-search">Busca</label>
+              <div className="input-wrap">
+                <Search size={18} aria-hidden="true" />
+                <input id="archive-search" ref={searchInput} type="search" value={draft.query}
+                  onChange={event => setDraft({ ...draft, query: event.target.value })} placeholder="Buscar no acervo" />
+                {draft.query && <button type="button" className="clear-search" aria-label="Limpar busca" onClick={() => {
+                  setDraft({ ...draft, query: '' })
+                  searchInput.current?.focus()
+                }}><X size={18} aria-hidden="true" /></button>}
+              </div>
+            </div>
+            <label>Veículo
+              <select value={draft.outlet} onChange={event => setDraft({ ...draft, outlet: event.target.value })}>
+                <option value="">Todos os veículos</option>
+                {outlets.map(item => <option key={item}>{item}</option>)}
+              </select>
+            </label>
+            <FilterChips label="Editoria" selected={draft.desk} onChange={desk => setDraft({ ...draft, desk })} options={[
+              { value: '', label: 'Todas' },
+              ...desks.map(label => ({ value: label, label })),
+              ...custom.map(label => ({ value: `custom:${label}`, label })),
+            ]} />
+            <FilterChips label="Tipo" selected={draft.type} onChange={type => setDraft({ ...draft, type })} options={[
+              { value: '', label: 'Todos' },
+              ...types.map(label => ({ value: label, label })),
+            ]} />
+            <button className="filter-chip highlight-filter" type="button" aria-pressed={draft.highlightsOnly}
+              onClick={() => setDraft({ ...draft, highlightsOnly: !draft.highlightsOnly })}>Somente destaques</button>
+            <div className="filter-actions">
+              <button type="button" className="filter-chip" onClick={() => setDraft(emptyFilters)}>Limpar filtros</button>
+              <button type="submit" className="archive-button">Aplicar filtros</button>
+            </div>
+          </form>
+        </dialog>
+      </div>
+    </section>
   )
 }
 
 export function App() {
   const { articles, live } = usePortfolio()
   const { scrollYProgress } = useScroll()
-  const [query, setQuery] = useState('')
-  const searchInput = useRef<HTMLInputElement>(null)
-  const [desk, setDesk] = useState('')
-  const [type, setType] = useState('')
-  const [outlet, setOutlet] = useState('')
-  const [highlightsOnly, setHighlightsOnly] = useState(false)
-  const outlets = distinct(articles.map(article => article.outlet))
-  const custom = distinct(articles.filter(article => article.desk === 'Outros').map(article => article.customDesk))
-  const keywords = searchKey(query).split(/\s+/).filter(Boolean)
-  const results = articles
-    .map((article, index) => ({ article, index }))
-    .filter(({ article }) =>
-      (!desk || (desk.startsWith('custom:') ? article.desk === 'Outros' && article.customDesk === desk.slice(7) : article.desk === desk))
-      && (!type || article.type === type)
-      && (!outlet || article.outlet === outlet)
-      && (!highlightsOnly || article.highlight === 'Sim')
-      && keywords.every(word => searchKey([article.title, article.subtitle, article.outlet, article.desk, deskLabel(article)].join(' ')).includes(word)),
-    )
-    .sort((a, b) => Number(b.article.highlight === 'Sim') - Number(a.article.highlight === 'Sim'))
-  function clearFilters() {
-    setQuery('')
-    setDesk('')
-    setType('')
-    setOutlet('')
-    setHighlightsOnly(false)
-  }
-
   return (
     <MotionConfig reducedMotion="user">
       <motion.div className="progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
@@ -285,57 +398,19 @@ export function App() {
             <div className="hero-social"><ContactIcons /></div>
           </div>
         </section>
-        <section className="archive" id="materias" aria-labelledby="archive-title" tabIndex={-1}>
+        <section className="about" id="sobre-mim" aria-labelledby="about-title" tabIndex={-1}>
           <div className="shell">
-            <div className="section-heading">
-              <h2 id="archive-title">Matérias</h2>
-              <p className="status" role="status"><span data-live={live} />{live ? 'Acervo atualizado automaticamente' : 'Exibindo o acervo salvo'}</p>
+            <div className="section-heading"><h2 id="about-title">Sobre mim</h2></div>
+            <div className="about-content">
+              <p className="about-intro">{profile.bio.introduction}</p>
+              <div>
+                <h3>Formação e trajetória</h3>
+                {profile.bio.background.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+              </div>
             </div>
-            <motion.div className="filters" variants={reveal} initial="rest" animate="enter" role="search" aria-label="Buscar matérias">
-              <motion.div variants={rise} className="search-field">
-                <label htmlFor="archive-search">Busca</label>
-                <div className="input-wrap">
-                  <Search size={18} aria-hidden="true" />
-                  <input id="archive-search" ref={searchInput} type="search" value={query}
-                    onChange={event => setQuery(event.target.value)} placeholder="Buscar no acervo" />
-                  {query && <button type="button" className="clear-search" aria-label="Limpar busca" onClick={() => {
-                    setQuery('')
-                    searchInput.current?.focus()
-                  }}><X size={18} aria-hidden="true" /></button>}
-                </div>
-              </motion.div>
-              <motion.label variants={rise}>Veículo
-                <select value={outlet} onChange={e => setOutlet(e.target.value)}>
-                  <option value="">Todos os veículos</option>
-                  {outlets.map(item => <option key={item}>{item}</option>)}
-                </select>
-              </motion.label>
-              <FilterChips label="Editoria" selected={desk} onChange={setDesk} options={[
-                { value: '', label: 'Todas' },
-                ...desks.map(label => ({ value: label, label })),
-                ...custom.map(label => ({ value: `custom:${label}`, label })),
-              ]} />
-              <FilterChips label="Tipo" selected={type} onChange={setType} options={[
-                { value: '', label: 'Todos' },
-                ...types.map(label => ({ value: label, label })),
-              ]} />
-              <motion.div variants={rise}>
-                <button className="filter-chip" type="button" aria-pressed={highlightsOnly}
-                  onClick={() => setHighlightsOnly(value => !value)}>Somente destaques</button>
-              </motion.div>
-            </motion.div>
-            <div className="result-bar">
-              <p aria-live="polite">{results.length} {results.length === 1 ? 'matéria' : 'matérias'}</p>
-              {(query || desk || type || outlet || highlightsOnly) && <button onClick={clearFilters}>Limpar filtros</button>}
-            </div>
-            <div className="article-grid">
-              <AnimatePresence initial={false}>
-                {results.map(({ article, index }, position) => <ArticleCard key={`${index}:${article.title}:${article.url}`} article={article} index={position} />)}
-              </AnimatePresence>
-            </div>
-            {results.length === 0 && <p className="empty">{articles.length ? 'Nenhuma matéria encontrada com esses filtros.' : 'As matérias cadastradas na planilha aparecerão aqui.'}</p>}
           </div>
         </section>
+        <EditorialArchive articles={articles} live={live} />
         <Gallery />
         <ContactSection />
       </main>
