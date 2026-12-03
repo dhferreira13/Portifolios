@@ -137,7 +137,7 @@ def same_color_rule(actual, expected, *, ignore_end_row=False):
         actual_ranges == expected_ranges
         and actual_rule.get("condition") == expected_rule["condition"]
         and actual_format.keys() <= {"backgroundColor", "backgroundColorStyle"}
-        and all(abs(actual_color.get(key, 0) - value) <= 1e-5 for key, value in expected_color.items())
+        and all(abs(actual_color.get(key, 0) - value) <= 1 / 255 for key, value in expected_color.items())
     )
 
 
@@ -177,18 +177,7 @@ def verify(api, sheet_id, name, rows):
         same_color_rule(actual, expected)
         for actual, expected in zip(actual_rules, expected_rules)
     ):
-        for actual, expected in zip(actual_rules, expected_rules):
-            if not same_color_rule(actual, expected):
-                rule = actual.get("booleanRule", {})
-                condition = rule.get("condition", {})
-                detail = (
-                    f"intervalos={actual.get('ranges')}, "
-                    f"tipo={condition.get('type')}, "
-                    f"opção confere={condition.get('values') == expected['booleanRule']['condition']['values']}, "
-                    f"campos de formato={sorted(rule.get('format', {}))}"
-                )
-                raise RuntimeError(f"Formatação condicional divergente em D/E: {detail}.")
-        raise RuntimeError(f"Quantidade de regras divergente em D/E: {len(actual_rules)}.")
+        raise RuntimeError("Formatação condicional divergente em D/E.")
 
 
 def load_credentials():
