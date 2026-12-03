@@ -6,6 +6,7 @@
   background: #fff7ea;
   font-synthesis: none;
   --navy: #243b6b;
+  --return-width: min(89%, 1720px);
   --cream: #fff7ea;
   --surface: #f5ead6;
   --line: color-mix(in srgb, var(--navy) 33%, var(--cream));
@@ -129,7 +130,7 @@ h2 { font-size: clamp(2.55rem, 6vw, 5.8rem); font-weight: 700; letter-spacing: -
 .lightbox img { max-height: 70dvh; object-fit: contain; }
 .contact, footer { background: var(--navy); color: var(--cream); }
 .contact { padding-block: clamp(44px, 4.6vw, 88px) clamp(46px, 5.1vw, 98px); }
-.contact > .shell, footer > .shell { width: min(89%, 1720px); }
+.contact > .shell, footer > .shell, .section-end { width: var(--return-width); }
 .contact-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(22px, 5vw, 96px); align-items: center; }
 .contact-copy h2 { font-size: clamp(2.9rem, 4.8vw, 5.8rem); }
 .contact-copy p { max-width: 34ch; margin-top: clamp(15px, 1.75vw, 34px); font-size: clamp(1.1rem, 1.7vw, 2.05rem); line-height: 1.35; }
@@ -145,7 +146,7 @@ footer { border-top: clamp(2px, .2vw, 4px) solid var(--cream); }
   font-size: clamp(1rem, 1.55vw, 1.85rem);
 }
 .footer-inner .back-top { font-size: .86em; }
-.section-end { display: flex; justify-content: flex-end; margin-top: clamp(18px, 3vw, 48px); }
+.section-end { display: flex; justify-content: flex-end; margin: clamp(18px, 3vw, 48px) auto 0; }
 .section-end .back-top { min-width: 44px; border: 1px solid var(--navy); padding-inline: 12px; font-weight: 700; }
 .section-end .back-top:hover { background: var(--surface); }
 

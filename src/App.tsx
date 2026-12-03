@@ -139,8 +139,8 @@ function Gallery() {
             </figure>
           ))}
         </div>
-        <div className="section-end"><BackToTop /></div>
       </div>
+      <div className="section-end"><BackToTop /></div>
       <dialog ref={dialog} className="lightbox" aria-label="Imagem ampliada"
         onClose={() => trigger.current?.focus()}
         onClick={event => {
@@ -327,7 +327,6 @@ function EditorialArchive({ articles, live }: { articles: Article[]; live: boole
           </div>
           {!results.length && <p className="empty">{articles.length ? 'Nenhuma matéria encontrada com esses filtros.' : 'As matérias cadastradas na planilha aparecerão aqui.'}</p>}
         </section>
-        <div className="section-end"><BackToTop /></div>
 
         <dialog ref={dialog} id="article-filters" className="filter-dialog" aria-labelledby="filter-title"
           onKeyDown={event => {
@@ -386,6 +385,7 @@ function EditorialArchive({ articles, live }: { articles: Article[]; live: boole
           </form>
         </dialog>
       </div>
+      <div className="section-end"><BackToTop /></div>
     </section>
   )
 }
@@ -440,8 +440,8 @@ export function App() {
                 <p>{profile.bio.skills}</p>
               </div>
             </div>
-            <div className="section-end"><BackToTop /></div>
           </div>
+          <div className="section-end"><BackToTop /></div>
         </section>
         <EditorialArchive articles={articles} live={live} />
         <Gallery />
