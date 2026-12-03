@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useScroll } from 'motion/react'
-import { ArrowRight, Mail, Phone, Search, Menu, X, Funnel, Download } from 'lucide-react'
+import { ArrowRight, Mail, Phone, Search, Menu, X, Funnel, Download, Play } from 'lucide-react'
 import { profile } from './config/profile'
 import { type Article, deskLabel, desks, livePortfolio, safeUrl, searchKey, snapshot, types } from './portfolio'
 
@@ -139,6 +139,21 @@ function Gallery() {
             </figure>
           ))}
         </div>
+        <section className="gallery-videos" id="videos" aria-labelledby="gallery-videos-title">
+          <h3 id="gallery-videos-title">Vídeos</h3>
+          <ul className="video-grid">
+            {profile.videos.map(({ kind, url }, index) => (
+              <li key={url}>
+                <a className="video-link" href={url} target="_blank" rel="noopener noreferrer"
+                  aria-label={`${kind} no Instagram, vídeo ${index + 1} (nova aba)`}>
+                  <span className="video-play" aria-hidden="true"><Play size={22} /></span>
+                  <span>{kind} no Instagram</span>
+                  <ArrowRight size={20} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
       <div className="section-end"><BackToTop /></div>
       <dialog ref={dialog} className="lightbox" aria-label="Imagem ampliada"

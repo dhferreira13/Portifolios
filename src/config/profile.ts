@@ -46,6 +46,12 @@ export const profile = {
       caption: 'Imagem editorial de apresentação',
     },
   ],
+  videos: [
+    { kind: 'Reel', url: 'https://www.instagram.com/reel/DW4pM0_REpl/' },
+    { kind: 'Reel', url: 'https://www.instagram.com/reel/DK0HN_MyLnI/' },
+    { kind: 'Publicação', url: 'https://www.instagram.com/p/DZDkDjUvGtb/' },
+    { kind: 'Reel', url: 'https://www.instagram.com/reel/DVy4zkskXBm/' },
+  ],
   phone: { label: '(62) 98465-9561', number: '+5562984659561' },
   contactText: 'Para conversar sobre pautas, projetos editoriais e oportunidades.',
   // Use apenas o hostname, sem https:// ou barra. O build gera dist/CNAME.
