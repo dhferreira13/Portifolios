@@ -1,4 +1,4 @@
-"""Export the seven public portfolio fields from the configured Sheets tab."""
+"""Export the eight public portfolio fields from the configured Sheets tab."""
 
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ from googleapiclient.discovery import build
 from setup_sheet import HEADERS, SHEET_ID, SPREADSHEET_ID, load_credentials
 
 DESTINATION = Path(__file__).resolve().parents[1] / "public/data/portfolio.json"
-FIELDS = ("title", "subtitle", "outlet", "url", "type", "desk", "customDesk")
+FIELDS = ("title", "subtitle", "outlet", "url", "type", "desk", "customDesk", "highlight")
 
 
 def cell_value(cell):
@@ -28,7 +28,7 @@ def public_url(value):
 
 def articles_from(rows):
     if not rows or tuple(map(cell_value, rows[0].get("values", []))) != HEADERS:
-        raise RuntimeError("Cabeçalho A1:G1 divergente. Execute o workflow de atualização da planilha.")
+        raise RuntimeError("Cabeçalho A1:H1 divergente. Execute o workflow de atualização da planilha.")
     articles = []
     for row in rows[1:]:
         cells = row.get("values", [])[:len(FIELDS)]

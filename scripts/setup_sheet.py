@@ -10,11 +10,15 @@ from googleapiclient.errors import HttpError
 SPREADSHEET_ID = "1owEOEkvfbH0S_uHOToXR-lxG9Z9gEXzEGXCMhwoaWPk"
 SHEET_ID = 0
 LEGACY_HEADERS = ("Título", "Subtítulo", "Link", "Tipo", "Editoria", "Caso Outros Escreva Aqui")
-HEADERS = (*LEGACY_HEADERS[:2], "Veículo", *LEGACY_HEADERS[2:])
+HEADERS = (*LEGACY_HEADERS[:2], "Veículo", *LEGACY_HEADERS[2:], "Destaques")
 OPTIONS = {
     4: ("Nota", "Notícia", "Reportagem", "Entrevista"),
     5: ("Cidades", "Esportes", "Divulgação Científica", "Política", "Outros"),
 }
+HIGHLIGHT_COLUMN = 7
+HIGHLIGHT_LAST_ROW = 500
+HIGHLIGHT_OPTIONS = ("Sim", "Não")
+HIGHLIGHT_COLORS = ((0xD4EDDA, 0x155724), (0xF8D7DA, 0x721C24))
 COLORS = (
     {"red": 0.81, "green": 0.89, "blue": 0.99},
     {"red": 0.81, "green": 0.93, "blue": 0.82},
@@ -61,6 +65,28 @@ def color_rules(sheet_id, rows):
             }
 
 
+
+def rgb(hex_color):
+    return {
+        channel: ((hex_color >> shift) & 255) / 255
+        for channel, shift in zip(("red", "green", "blue"), (16, 8, 0))
+    }
+
+
+def highlight_rules(sheet_id):
+    for option, (background, foreground) in zip(HIGHLIGHT_OPTIONS, HIGHLIGHT_COLORS):
+        yield {
+            "ranges": [dropdown_range(sheet_id, HIGHLIGHT_COLUMN, HIGHLIGHT_LAST_ROW)],
+            "booleanRule": {
+                "condition": {"type": "TEXT_EQ", "values": [{"userEnteredValue": option}]},
+                "format": {
+                    "backgroundColorStyle": {"rgbColor": rgb(background)},
+                    "textFormat": {"bold": True, "foregroundColorStyle": {"rgbColor": rgb(foreground)}},
+                },
+            },
+        }
+
+
 def make_requests(sheet, header_cells):
     props = sheet["properties"]
     sheet_id = props["sheetId"]
@@ -70,7 +96,7 @@ def make_requests(sheet, header_cells):
     headers = [cell.get("userEnteredValue", {}) for cell in header_cells]
     known_header = all(
         not value or (value.get("stringValue", "").strip().casefold() == label.casefold())
-        for value, label in zip(headers, HEADERS)
+        for value, label in zip(headers, HEADERS[:HIGHLIGHT_COLUMN])
     )
     requests = []
     legacy = tuple(value.get("stringValue", "").strip() for value in headers[:6]) == LEGACY_HEADERS
@@ -80,13 +106,22 @@ def make_requests(sheet, header_cells):
             "inheritFromBefore": False,
         }})
         columns += 1
-    elif any(headers) and not known_header:
+        headers.insert(2, {})
+    if not legacy and any(headers[:HIGHLIGHT_COLUMN]) and not known_header:
         requests.append({"insertDimension": {
             "range": {"sheetId": sheet_id, "dimension": "ROWS", "startIndex": 0, "endIndex": 1},
             "inheritFromBefore": False,
         }})
         rows += 1
-    rows = max(rows, 2)
+    elif len(headers) > HIGHLIGHT_COLUMN and headers[HIGHLIGHT_COLUMN] and (
+        headers[HIGHLIGHT_COLUMN].get("stringValue", "").strip().casefold() != HEADERS[-1].casefold()
+    ):
+        requests.append({"insertDimension": {
+            "range": {"sheetId": sheet_id, "dimension": "COLUMNS", "startIndex": 7, "endIndex": 8},
+            "inheritFromBefore": True,
+        }})
+        columns += 1
+    rows = max(rows, HIGHLIGHT_LAST_ROW)
     requests.extend([
         {"updateSheetProperties": {
             "properties": {
@@ -114,17 +149,31 @@ def make_requests(sheet, header_cells):
             "range": dropdown_range(sheet_id, column, rows),
             "rule": validation(options),
         }})
+    header_range = {"sheetId": sheet_id, "startRowIndex": 0, "endRowIndex": 1}
+    requests.extend([
+        {"copyPaste": {
+            "source": {**header_range, "startColumnIndex": 6, "endColumnIndex": 7},
+            "destination": {**header_range, "startColumnIndex": 7, "endColumnIndex": 8},
+            "pasteType": "PASTE_FORMAT",
+        }},
+        {"setDataValidation": {
+            "range": dropdown_range(sheet_id, HIGHLIGHT_COLUMN, HIGHLIGHT_LAST_ROW),
+            "rule": validation(HIGHLIGHT_OPTIONS),
+        }},
+    ])
     rules = list(color_rules(sheet_id, rows))
+    highlights = list(highlight_rules(sheet_id))
     previous_ranges = rules
     if legacy:
         previous_ranges = [
             {**rule, "ranges": [dropdown_range(sheet_id, rule["ranges"][0]["startColumnIndex"] - 1, rows)]}
             for rule in rules
         ]
+    previous_ranges = [*previous_ranges, *highlights]
     for index, rule in reversed(list(enumerate(sheet.get("conditionalFormats", [])))):
         if any(same_color_rule(rule, expected, ignore_end_row=True) for expected in previous_ranges):
             requests.append({"deleteConditionalFormatRule": {"sheetId": sheet_id, "index": index}})
-    for index, rule in enumerate(rules):
+    for index, rule in enumerate([*rules, *highlights]):
         requests.append({"addConditionalFormatRule": {"rule": rule, "index": index}})
     return requests, rows
 
@@ -144,22 +193,36 @@ def same_color_rule(actual, expected, *, ignore_end_row=False):
     actual_rule = actual.get("booleanRule", {})
     expected_rule = expected["booleanRule"]
     actual_format = actual_rule.get("format", {})
-    actual_color = actual_format.get("backgroundColorStyle", {}).get(
-        "rgbColor", actual_format.get("backgroundColor", {}),
-    )
-    expected_color = expected_rule["format"]["backgroundColorStyle"]["rgbColor"]
+    expected_format = expected_rule["format"]
+    allowed_keys = {"backgroundColor", "backgroundColorStyle"}
+    has_text_style = "textFormat" in expected_format
+    if has_text_style:
+        allowed_keys.add("textFormat")
+        actual_text = actual_format.get("textFormat", {})
+        if (
+            actual_text.get("bold") is not True
+            or actual_text.keys() - {"bold", "foregroundColor", "foregroundColorStyle"}
+            or not same_rgb(actual_text, expected_format["textFormat"], "foregroundColor")
+        ):
+            return False
     return (
         actual_ranges == expected_ranges
         and actual_rule.get("condition") == expected_rule["condition"]
-        and actual_format.keys() <= {"backgroundColor", "backgroundColorStyle"}
-        and all(abs(actual_color.get(key, 0) - value) <= 1 / 255 for key, value in expected_color.items())
+        and actual_format.keys() <= allowed_keys
+        and same_rgb(actual_format, expected_format, "backgroundColor")
     )
+
+
+def same_rgb(actual, expected, field):
+    actual_color = actual.get(f"{field}Style", {}).get("rgbColor", actual.get(field, {}))
+    expected_color = expected[f"{field}Style"]["rgbColor"]
+    return all(abs(actual_color.get(key, 0) - value) <= 1 / 255 for key, value in expected_color.items())
 
 
 def verify(api, sheet_id, name, rows):
     response = api.get(
         spreadsheetId=SPREADSHEET_ID,
-        ranges=[f"{name}!A1:G1"],
+        ranges=[f"{name}!A1:H1"],
         fields="sheets(properties(sheetId,gridProperties(frozenRowCount)),data(rowData(values("
                "userEnteredValue,userEnteredFormat(textFormat(bold))))))",
     ).execute()
@@ -174,7 +237,7 @@ def verify(api, sheet_id, name, rows):
         raise RuntimeError("Cabeçalho ou congelamento divergente.")
     validations = api.get(
         spreadsheetId=SPREADSHEET_ID,
-        ranges=[f"{name}!E2:F{rows}"],
+        ranges=[f"{name}!E2:F{rows}", f"{name}!H2:H{HIGHLIGHT_LAST_ROW}"],
         fields="sheets(data(rowData(values(dataValidation))))",
     ).execute()
     data_rows = validations["sheets"][0]["data"][0].get("rowData", [])
@@ -184,7 +247,14 @@ def verify(api, sheet_id, name, rows):
         for row in data_rows
     ):
         raise RuntimeError("Validação divergente em E/F.")
-    expected_rules = list(color_rules(sheet_id, rows))
+    highlight_rows = validations["sheets"][0]["data"][1].get("rowData", [])
+    expected_highlight = validation(HIGHLIGHT_OPTIONS)
+    if len(highlight_rows) != HIGHLIGHT_LAST_ROW - 1 or any(
+        [cell.get("dataValidation") for cell in row.get("values", [])] != [expected_highlight]
+        for row in highlight_rows
+    ):
+        raise RuntimeError("Validação divergente em H2:H500.")
+    expected_rules = [*color_rules(sheet_id, rows), *highlight_rules(sheet_id)]
     properties = api.get(spreadsheetId=SPREADSHEET_ID, fields=SHEET_FIELDS).execute()
     full_sheet = next(item for item in properties["sheets"] if item["properties"]["sheetId"] == sheet_id)
     actual_rules = full_sheet.get("conditionalFormats", [])[:len(expected_rules)]
@@ -192,7 +262,7 @@ def verify(api, sheet_id, name, rows):
         same_color_rule(actual, expected)
         for actual, expected in zip(actual_rules, expected_rules)
     ):
-        raise RuntimeError("Formatação condicional divergente em E/F.")
+        raise RuntimeError("Formatação condicional divergente em E/F/H.")
 
 
 def load_credentials():
@@ -245,7 +315,7 @@ def main():
         detail = str(error) if isinstance(error, RuntimeError) else type(error).__name__
         print(f"::error::Falha na verificação após a atualização: {detail}")
         raise
-    print(f"OK | A1:G1 + dropdowns E/F aplicados | Aba: {title}")
+    print(f"OK | A1:H1 + dropdowns E/F/H aplicados | Aba: {title}")
 
 
 if __name__ == "__main__":

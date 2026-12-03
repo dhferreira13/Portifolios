@@ -90,6 +90,7 @@ h2 { font-size: clamp(2.55rem, 6vw, 5.8rem); font-weight: 700; letter-spacing: -
 .card-meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .badge, .outlet { border-radius: 99px; font-size: .85rem; font-weight: 700; padding: 3px 9px; overflow-wrap: anywhere; }
 .badge { background: var(--surface); border: 1px solid var(--line); }
+.badge.highlight { background: var(--navy); color: var(--cream); border-color: var(--navy); }
 .outlet { background: var(--navy); color: var(--cream); border: 1px solid var(--navy); }
 .article-card h3 { font-size: clamp(1.35rem, 2.4vw, 1.9rem); line-height: 1.12; font-weight: 700; margin: 15px 0 9px; overflow-wrap: anywhere; }
 .article-card p { margin-bottom: 10px; overflow-wrap: anywhere; }

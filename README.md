@@ -18,7 +18,7 @@ Ao definir o domínio, o build gera `dist/CNAME` e atualiza a URL canônica, os 
 
 ## Planilha e publicação
 
-A aba com `gid=0` é a fonte do acervo. Para cadastrar uma matéria, preencha **Título, Subtítulo, Veículo, Link, Tipo, Editoria, Caso Outros Escreva Aqui**. Use uma URL HTTP(S) na coluna Link. Em Outros, o texto da última coluna vira a tag exibida.
+A aba com `gid=0` é a fonte do acervo. Para cadastrar uma matéria, preencha **Título, Subtítulo, Veículo, Link, Tipo, Editoria, Caso Outros Escreva Aqui, Destaques**. Use uma URL HTTP(S) na coluna Link. Em Outros, o texto da última coluna vira a tag exibida. Na coluna Destaques, selecione Sim para mostrar o selo e priorizar a matéria no acervo.
 
 Para ativar a atualização no navegador, abra a [planilha](https://docs.google.com/spreadsheets/d/1owEOEkvfbH0S_uHOToXR-lxG9Z9gEXzEGXCMhwoaWPk/edit?gid=0), clique em **Compartilhar** e selecione **Acesso geral → Qualquer pessoa com o link → Leitor → Concluído**. Mantenha na planilha apenas conteúdo destinado à publicação. Com a leitura pública ativa, o site consulta a planilha ao abrir, ao voltar para a aba e a cada minuto enquanto estiver visível. O agendamento do GitHub é de 15 minutos e pode atrasar conforme a fila do serviço.
 
@@ -26,7 +26,7 @@ Para ativar a atualização no navegador, abra a [planilha](https://docs.google.
 | --- | --- | --- |
 | `sync-drive.yml` | Agenda e manual | Espelha o Drive exclusivamente em `drive-mirror/`, com `DRIVE_RCLONE_TOKEN`. |
 | `update-sheet.yml` | Manual | Migra o cabeçalho antigo, formata e verifica os dropdowns, com `GOOGLE_CREDENTIALS`. |
-| `sync-portfolio.yml` | A cada 15 min e manual | Exporta as sete colunas pelo Sheets v4, grava apenas o JSON e chama o deploy quando há mudança ou em execução manual. |
+| `sync-portfolio.yml` | A cada 15 min e manual | Exporta as oito colunas pelo Sheets v4, grava apenas o JSON e chama o deploy quando há mudança ou em execução manual. |
 | `deploy-pages.yml` | Push relevante, manual e chamada interna | Compila a versão estática e publica o artefato no GitHub Pages. |
 
 `GOOGLE_CREDENTIALS` deve ser o JSON de uma conta de serviço com acesso à planilha e API Sheets habilitada. A migração requer acesso de edição. A atualização do snapshot usa o mesmo Secret e não depende da opção de compartilhamento público.

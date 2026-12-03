@@ -1,5 +1,5 @@
 export const sheetId = '1owEOEkvfbH0S_uHOToXR-lxG9Z9gEXzEGXCMhwoaWPk'
-export const headers = ['Título', 'Subtítulo', 'Veículo', 'Link', 'Tipo', 'Editoria', 'Caso Outros Escreva Aqui']
+export const headers = ['Título', 'Subtítulo', 'Veículo', 'Link', 'Tipo', 'Editoria', 'Caso Outros Escreva Aqui', 'Destaques']
 export const types = ['Nota', 'Notícia', 'Reportagem', 'Entrevista']
 export const desks = ['Cidades', 'Esportes', 'Divulgação Científica', 'Política', 'Outros']
 
@@ -11,6 +11,7 @@ export interface Article {
   type: string
   desk: string
   customDesk: string
+  highlight?: string
 }
 
 declare const __PORTFOLIO__: Article[]
@@ -49,8 +50,8 @@ export function parseVisualization(raw: string): Article[] {
   }
   const value = (cell: Cell | undefined) => String(cell?.v ?? cell?.f ?? '').trim()
   return table.rows.flatMap(({ c }) => {
-    const [title, subtitle, outlet, link, type, desk, customDesk] = headers.map((_, index) => value(c[index]))
-    return title ? [{ title, subtitle, outlet, url: safeUrl(link), type, desk, customDesk }] : []
+    const [title, subtitle, outlet, link, type, desk, customDesk, highlight] = headers.map((_, index) => value(c[index]))
+    return title ? [{ title, subtitle, outlet, url: safeUrl(link), type, desk, customDesk, highlight }] : []
   })
 }
 
@@ -59,7 +60,7 @@ export async function livePortfolio(signal: AbortSignal) {
   url.search = new URLSearchParams({
     tqx: 'out:json',
     gid: '0',
-    range: 'A:G',
+    range: 'A:H',
     headers: '1',
     t: String(Date.now()),
   }).toString()

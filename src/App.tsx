@@ -221,6 +221,7 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
       exit={{ opacity: 0, transition: { duration: 0.13 } }}
       transition={{ layout: { type: 'spring', stiffness: 330, damping: 32 }, delay: Math.min(index, 5) * 0.04 }}>
       <div className="card-meta">
+        {article.highlight === 'Sim' && <span className="badge highlight">Destaque</span>}
         {article.outlet && <span className="outlet">{article.outlet}</span>}
         {article.type && <span className="badge type" data-tone={(types.indexOf(article.type) + 4) % 4}>{article.type}</span>}
         {label && <span className="badge desk" data-tone={(desks.indexOf(article.desk) + 5) % 5}>{label}</span>}
@@ -243,6 +244,7 @@ export function App() {
   const [desk, setDesk] = useState('')
   const [type, setType] = useState('')
   const [outlet, setOutlet] = useState('')
+  const [highlightsOnly, setHighlightsOnly] = useState(false)
   const outlets = distinct(articles.map(article => article.outlet))
   const custom = distinct(articles.filter(article => article.desk === 'Outros').map(article => article.customDesk))
   const keywords = searchKey(query).split(/\s+/).filter(Boolean)
@@ -252,13 +254,16 @@ export function App() {
       (!desk || (desk.startsWith('custom:') ? article.desk === 'Outros' && article.customDesk === desk.slice(7) : article.desk === desk))
       && (!type || article.type === type)
       && (!outlet || article.outlet === outlet)
+      && (!highlightsOnly || article.highlight === 'Sim')
       && keywords.every(word => searchKey([article.title, article.subtitle, article.outlet, article.desk, deskLabel(article)].join(' ')).includes(word)),
     )
+    .sort((a, b) => Number(b.article.highlight === 'Sim') - Number(a.article.highlight === 'Sim'))
   function clearFilters() {
     setQuery('')
     setDesk('')
     setType('')
     setOutlet('')
+    setHighlightsOnly(false)
   }
 
   return (
@@ -314,10 +319,14 @@ export function App() {
                 { value: '', label: 'Todos' },
                 ...types.map(label => ({ value: label, label })),
               ]} />
+              <motion.div variants={rise}>
+                <button className="filter-chip" type="button" aria-pressed={highlightsOnly}
+                  onClick={() => setHighlightsOnly(value => !value)}>Somente destaques</button>
+              </motion.div>
             </motion.div>
             <div className="result-bar">
               <p aria-live="polite">{results.length} {results.length === 1 ? 'matéria' : 'matérias'}</p>
-              {(query || desk || type || outlet) && <button onClick={clearFilters}>Limpar filtros</button>}
+              {(query || desk || type || outlet || highlightsOnly) && <button onClick={clearFilters}>Limpar filtros</button>}
             </div>
             <div className="article-grid">
               <AnimatePresence initial={false}>
