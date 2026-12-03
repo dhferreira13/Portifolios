@@ -1,0 +1,98 @@
+name: Publicar portfólio no Cloudflare Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-cloudflare-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      CF_PAGES_PROJECT: portfolio-thais
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verificar acesso e preparar projeto
+        id: project
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            [[ -n "$CLOUDFLARE_API_TOKEN" ]] || echo '::error::Secret CLOUDFLARE_API_TOKEN ausente.'
+            [[ -n "$CLOUDFLARE_ACCOUNT_ID" ]] || echo '::error::Secret CLOUDFLARE_ACCOUNT_ID ausente.'
+            exit 1
+          fi
+          if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[[:xdigit:]]{32}$ ]]; then
+            echo '::error::CLOUDFLARE_ACCOUNT_ID deve ser o ID de conta com 32 caracteres hexadecimais.'
+            exit 1
+          fi
+
+          projects="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          response=$(mktemp)
+          trap 'rm -f -- "$response"' EXIT
+          auth=(--header "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          status=$(curl --silent --show-error --max-time 30 "${auth[@]}" \
+            --output "$response" --write-out '%{http_code}' "$projects/$CF_PAGES_PROJECT")
+          if [[ "$status" == 404 ]]; then
+            payload=$(jq -cn --arg name "$CF_PAGES_PROJECT" '{name:$name,production_branch:"main"}')
+            status=$(curl --silent --show-error --max-time 30 "${auth[@]}" \
+              --header 'Content-Type: application/json' --data "$payload" \
+              --output "$response" --write-out '%{http_code}' "$projects")
+          fi
+          if [[ ! "$status" =~ ^2[0-9]{2}$ ]] || ! jq -e '.success == true' "$response" >/dev/null; then
+            codes=$(jq -r '[.errors[]?.code | numbers] | join(", ")' "$response" 2>/dev/null || true)
+            echo "::error::Cloudflare Pages respondeu HTTP $status (códigos: ${codes:-indisponíveis})."
+            exit 1
+          fi
+          if ! jq -e '.result.production_branch == "main" and (.result.source == null)' "$response" >/dev/null; then
+            echo '::error::Use um projeto Direct Upload cuja branch de produção seja main.'
+            exit 1
+          fi
+          subdomain=$(jq -r '.result.subdomain // ""' "$response")
+          if [[ ! "$subdomain" =~ ^[a-z0-9-]+\.pages\.dev$ ]]; then
+            echo '::error::O Cloudflare não retornou um subdomínio Pages válido.'
+            exit 1
+          fi
+          echo "url=https://$subdomain/" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          PORTFOLIO_SITE_URL: ${{ steps.project.outputs.url }}
+
+      - name: Enviar build ao Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=portfolio-thais --branch=main --commit-dirty=true
+
+      - name: Verificar URL pública
+        shell: bash
+        env:
+          PUBLISHED_URL: ${{ steps.project.outputs.url }}
+        run: |
+          set -euo pipefail
+          page=$(mktemp)
+          trap 'rm -f -- "$page"' EXIT
+          curl --fail --silent --show-error --location --max-time 20 \
+            --retry 4 --retry-delay 3 --output "$page" "$PUBLISHED_URL"
+          grep -q 'id="hero-title"' "$page"
+          echo "Cloudflare Pages: $PUBLISHED_URL" >> "$GITHUB_STEP_SUMMARY"

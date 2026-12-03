@@ -8,7 +8,8 @@ if (hostname && !/^(?:[a-z0-9-]+\.)+[a-z0-9-]+$/i.test(hostname)) {
   throw new Error('O domínio em src/config/profile.ts deve conter apenas o hostname.')
 }
 
-const canonical = new URL(hostname ? `https://${hostname}/` : profile.pagesUrl).href
+const deploymentUrl = process.env.PORTFOLIO_SITE_URL
+const canonical = new URL(deploymentUrl || (hostname ? `https://${hostname}/` : profile.pagesUrl)).href
 const title = `${profile.name} | Portfólio de jornalismo`
 const image = new URL(profile.image, canonical).href
 const escapeMarkup = value => String(value).replace(/[&<>"']/g, character => ({
@@ -83,7 +84,7 @@ const html = template
   .replace('<!--app-->', () => render())
   .replace(/<meta name="description"[^>]*>\s*<title>[^<]*<\/title>/, () => metadata)
 await writeFile(index, html)
-if (hostname) await writeFile(cname, `${hostname}\n`)
+if (hostname && !deploymentUrl) await writeFile(cname, `${hostname}\n`)
 else await unlink(cname)
 
 const robots = `User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml', canonical).href}\n`

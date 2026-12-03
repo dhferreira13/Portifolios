@@ -8,7 +8,17 @@ Site editorial em React, TypeScript, Vite, Tailwind CSS e Motion. A versão est�
 
 O deploy principal usa **GitHub Pages** com o endereço HTTPS padrão do repositório. Em **Settings → Pages**, a fonte é **GitHub Actions**. O workflow `deploy-pages.yml` publica o site a partir da branch `main`. O domínio próprio é opcional.
 
-Para hospedar a mesma versão na Vercel ou no Cloudflare Pages, importe o repositório, selecione a branch `main`, use Node.js 22 ou superior e mantenha `npm run build` como comando e `dist` como saída. Para usar o endereço do provedor como URL canônica, preencha `pagesUrl` em `src/config/profile.ts` com esse endereço HTTPS e uma barra final.
+### Cloudflare Pages
+
+O workflow **Publicar portfólio no Cloudflare Pages** roda manualmente na branch `main`. Ele verifica a conta, cria o projeto Direct Upload `portfolio-thais` se necessário, compila em `dist/` e valida a URL de produção. O endereço HTTPS fornecido pelo Cloudflare aparece no resumo da execução e é usado no SEO dessa versão.
+
+No GitHub, em **Settings → Secrets and variables → Actions**, configure:
+
+- `CLOUDFLARE_API_TOKEN` com a permissão **Account → Cloudflare Pages → Edit**, limitada à conta de publicação.
+- `CLOUDFLARE_ACCOUNT_ID` com o ID dessa conta.
+
+Depois execute **Actions → Publicar portfólio no Cloudflare Pages → Run workflow**, selecionando `main`. Se já houver um projeto com esse nome, ele deve aceitar Direct Upload e ter `main` como branch de produção.
+
 
 ## Desenvolvimento
 
