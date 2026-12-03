@@ -1,6 +1,6 @@
 # MANIFEST — Portifólios
 
-Auditoria em 02/12/2026 às 22:39 (Brasília).
+Auditoria em 02/12/2026 às 22:48 (Brasília).
 
 ## Sincronização Drive → GitHub
 
@@ -8,9 +8,11 @@ O GitHub Actions executa a sincronização a cada 15 minutos e aceita execução
 
 - [Pasta de origem](https://drive.google.com/drive/folders/1rm-Dn2dVzeKVjf1koos7VZFFVhTjvtZ5)
 - [Workflow](https://github.com/dhferreira13/Portifolios/actions/workflows/sync-drive.yml)
-- Validação do marcador no histórico em andamento.
-- Execução workflow_dispatch: in_progress. [Log](https://github.com/dhferreira13/Portifolios/actions/runs/47012254214)
-- Arquivos nativos do Google são exportados para formatos portáveis. O Git não representa diretórios vazios. Atalhos do Drive e metadados Git internos ficam fora do espelho.
+- Marcador localizado no histórico. [Commit](https://github.com/dhferreira13/Portifolios/commit/55d9635ee9cd519803475a81eef2a45c84f3c19e)
+- Execução workflow_dispatch: success. [Log](https://github.com/dhferreira13/Portifolios/actions/runs/47014386346)
+- Execução workflow_dispatch: cancelled. [Log](https://github.com/dhferreira13/Portifolios/actions/runs/47013685435)
+- Execução workflow_dispatch: cancelled. [Log](https://github.com/dhferreira13/Portifolios/actions/runs/47012254214)
+- Arquivos armazenados são comparados por checksum. Arquivos sem MD5, entre eles documentos nativos do Google, são exportados em formatos portáveis. O Git não representa diretórios vazios. Atalhos do Drive e metadados Git internos ficam fora do espelho.
 - A pasta de instalação é filha da origem. O repositório público recebe os artefatos depositados sob ela.
 
 ## Inventário das 30 fontes
@@ -105,3 +107,4 @@ A triagem dos tópicos usou estrelas e atividade recente na API do GitHub, com s
 | surjithctly--astroship | Dependências instaladas com pnpm@10 |
 | theodorusclarence--ts-nextjs-tailwind-starter | Dependências instaladas com pnpm@12.0.0 |
 | whaleyxbt--claude-motion | Dependências npm instaladas |
+- O snapshot inicial incluiu 1.028 arquivos inventariados no Drive e os 1.027 checksums MD5 disponíveis corresponderam. A execução do workflow confirmou a edição do marcador e a remoção do arquivo temporário.
