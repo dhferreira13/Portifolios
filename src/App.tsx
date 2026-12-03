@@ -142,12 +142,12 @@ function Gallery() {
         <section className="gallery-videos" id="videos" aria-labelledby="gallery-videos-title">
           <h3 id="gallery-videos-title">Vídeos</h3>
           <ul className="video-grid">
-            {profile.videos.map(({ title, kind, url }, index) => (
+            {profile.videos.map(({ title, credit, url }) => (
               <li key={url}>
                 <a className="video-link" href={url} target="_blank" rel="noopener noreferrer"
-                  aria-label={`${title}, publicação ${index + 1} (nova aba)`}>
+                  aria-label={`${title} — ${credit} (nova aba)`}>
                   <span className="video-play" aria-hidden="true"><Play size={22} /></span>
-                  <span>{title}<small className="video-kind">{kind} · Instagram</small></span>
+                  <span>{title}<small className="video-credit">{credit}</small></span>
                   <ArrowRight size={20} aria-hidden="true" />
                 </a>
               </li>

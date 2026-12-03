@@ -46,12 +46,27 @@ export const profile = {
       caption: 'Imagem editorial de apresentação',
     },
   ],
-  // Substitua os títulos provisórios pelos assuntos das respectivas publicações.
   videos: [
-    { title: 'Produção audiovisual para redes sociais', kind: 'Reel', url: 'https://www.instagram.com/reel/DW4pM0_REpl/' },
-    { title: 'Produção audiovisual para redes sociais', kind: 'Reel', url: 'https://www.instagram.com/reel/DK0HN_MyLnI/' },
-    { title: 'Conteúdo editorial para redes sociais', kind: 'Publicação', url: 'https://www.instagram.com/p/DZDkDjUvGtb/' },
-    { title: 'Produção audiovisual para redes sociais', kind: 'Reel', url: 'https://www.instagram.com/reel/DVy4zkskXBm/' },
+    {
+      title: '23º Conpeex: campanha de inscrições',
+      credit: 'Mídias sociais · UFG e Proex UFG',
+      url: 'https://www.instagram.com/reel/DW4pM0_REpl/',
+    },
+    {
+      title: 'Escala 6×1: o que dizem os trabalhadores',
+      credit: 'Divulgação científica · Jornal UFG',
+      url: 'https://www.instagram.com/reel/DK0HN_MyLnI/',
+    },
+    {
+      title: 'Vestibular UFG 2027: lançamento do edital',
+      credit: 'Comunicação institucional · Instituto Verbena/UFG',
+      url: 'https://www.instagram.com/p/DZDkDjUvGtb/',
+    },
+    {
+      title: 'Exercício físico, ansiedade e saúde mental',
+      credit: 'Divulgação científica · Jornal UFG',
+      url: 'https://www.instagram.com/reel/DVy4zkskXBm/',
+    },
   ],
   phone: { label: '(62) 98465-9561', number: '+5562984659561' },
   contactText: 'Para conversar sobre pautas, projetos editoriais e oportunidades.',
