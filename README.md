@@ -2,9 +2,15 @@
 
 Site editorial em React, TypeScript, Vite, Tailwind CSS e Motion. A versão estática renderiza o acervo no HTML e funciona com a cópia salva em `public/data/portfolio.json` quando a consulta ao Google Sheets estiver indisponível.
 
+## Hospedagem gratuita
+
+O deploy principal usa **GitHub Pages** com o endereço HTTPS padrão do repositório. Em **Settings → Pages**, a fonte é **GitHub Actions**. O workflow `deploy-pages.yml` publica o site a partir da branch `main`. O domínio próprio é opcional.
+
+Para hospedar a mesma versão na Vercel ou no Cloudflare Pages, importe o repositório, selecione a branch `main`, use Node.js 22 ou superior e mantenha `npm run build` como comando e `dist` como saída. Para usar o endereço do provedor como URL canônica, preencha `pagesUrl` em `src/config/profile.ts` com esse endereço HTTPS e uma barra final.
+
 ## Desenvolvimento
 
-Com Node.js 22 ou superior, rode `npm ci`, `npm run dev` e, para validar a entrega, `npm run build`. A saída fica em `dist/`. Em Vercel ou Cloudflare Pages, configure `npm run build` como comando de build e `dist` como diretório de saída.
+Com Node.js 22 ou superior, rode `npm ci`, `npm run dev` e, para validar a entrega, `npm run build`. A saída fica em `dist/`.
 
 Edite [src/config/profile.ts](src/config/profile.ts) para ajustar a apresentação, o e-mail, os links profissionais e o domínio. Os contatos aparecem assim que os campos forem preenchidos. Ao definir o hostname, o build preenche o modelo `public/CNAME` na saída `dist/CNAME` e adiciona a URL canônica. O build também gera metadados de SEO e compartilhamento, dados estruturados em JSON-LD e os arquivos `robots.txt` e `sitemap.xml`. Sem domínio próprio, as URLs usam o endereço do GitHub Pages em `pagesUrl`.
 
