@@ -35,8 +35,6 @@ export const profile = {
   description: 'Portfólio de Thaís Teixeira, jornalista. Explore o acervo de matérias, reportagens e entrevistas.',
   keywords: ['Thaís Teixeira', 'jornalismo', 'portfólio jornalístico', 'reportagens', 'entrevistas'],
   pagesUrl: 'https://dhferreira13.github.io/Portifolios/',
-  image: 'images/redacao.webp',
-  imageAlt: 'Caderno de anotações, caneta e jornal sobre uma mesa azul',
   // Caminhos relativos à pasta public/ ou URLs HTTPS.
   portrait: { src: 'images/thais-perfil.png', alt: 'Retrato de Thaís Teixeira' },
   videos: [

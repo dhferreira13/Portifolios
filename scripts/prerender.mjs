@@ -11,7 +11,6 @@ if (hostname && !/^(?:[a-z0-9-]+\.)+[a-z0-9-]+$/i.test(hostname)) {
 const deploymentUrl = process.env.PORTFOLIO_SITE_URL
 const canonical = new URL(deploymentUrl || (hostname ? `https://${hostname}/` : profile.pagesUrl)).href
 const title = `${profile.name} | Portfólio de jornalismo`
-const image = new URL(profile.image, canonical).href
 const escapeMarkup = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character])
@@ -65,16 +64,12 @@ const metadata = [
     'og:description': profile.description,
     'og:type': 'website',
     'og:url': canonical,
-    'og:image': image,
-    'og:image:alt': profile.imageAlt,
     'og:locale': 'pt_BR',
   }),
   meta('name', {
-    'twitter:card': 'summary_large_image',
+    'twitter:card': 'summary',
     'twitter:title': title,
     'twitter:description': profile.description,
-    'twitter:image': image,
-    'twitter:image:alt': profile.imageAlt,
   }),
   `<script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>`,
 ].join('\n    ')
