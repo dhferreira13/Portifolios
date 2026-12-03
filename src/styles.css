@@ -132,6 +132,7 @@ h2 { font-size: clamp(2.55rem, 6vw, 5.8rem); font-weight: 700; letter-spacing: -
   transition: background .2s, color .2s;
 }
 .video-play { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid currentColor; border-radius: 50%; }
+.video-kind { display: block; font-weight: 400; font-size: .85em; }
 .video-link:hover { background: var(--navy); color: var(--cream); }
 .lightbox { position: fixed; inset: 0; margin: auto; max-width: min(90vw, 900px); max-height: 90dvh; background: var(--cream); color: var(--navy); border: 2px solid var(--navy); }
 .lightbox::backdrop { background: rgb(36 59 107 / .84); }
