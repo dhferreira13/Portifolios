@@ -54,5 +54,6 @@ export const profile = {
     email: 'thaiscristinateixeira99@gmail.com', // Endereço sem mailto:
     whatsapp: 'https://wa.me/5562984659561',
     linkedin: '',
+    instagram: 'https://www.instagram.com/thaiisc_teixeira/',
   },
 }

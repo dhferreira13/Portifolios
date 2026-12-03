@@ -15,7 +15,7 @@ const rise = {
 
 const telephone = /^\+[1-9]\d{7,14}$/.test(profile.phone.number) ? `tel:${profile.phone.number}` : ''
 const phoneHref = telephone || safeUrl(profile.contacts.whatsapp)
-const asset = (path: string) => safeUrl(path) || `${import.meta.env.BASE_URL}${path}`
+const asset = (path: string) => safeUrl(path) || `./${path.replace(/^\/+/, "")}`
 const contactLinks = [
   { id: 'linkedin', label: 'LinkedIn', url: safeUrl(profile.contacts.linkedin),
     icon: <span className="linkedin-mark">in</span> },
@@ -23,6 +23,8 @@ const contactLinks = [
     icon: <span className="email-mark"><Mail size="64%" /></span> },
   { id: 'telefone', label: 'Telefone', url: phoneHref,
     icon: <span className="phone-mark"><Phone size="62%" /></span> },
+  { id: 'instagram', label: 'Instagram', url: safeUrl(profile.contacts.instagram),
+    icon: <span className="instagram-mark" /> },
 ].filter(channel => channel.url)
 
 function ContactIcons() {
@@ -89,6 +91,10 @@ function Header() {
   )
 }
 
+function BackToTop() {
+  return <a className="back-top" href="#topo">Voltar ao início ↑</a>
+}
+
 function ResumeDownload() {
   return (
     <a className="cv-download" href={profile.resume.url} download={profile.resume.filename}>
@@ -133,6 +139,7 @@ function Gallery() {
             </figure>
           ))}
         </div>
+        <div className="section-end"><BackToTop /></div>
       </div>
       <dialog ref={dialog} className="lightbox" aria-label="Imagem ampliada"
         onClose={() => trigger.current?.focus()}
@@ -320,6 +327,7 @@ function EditorialArchive({ articles, live }: { articles: Article[]; live: boole
           </div>
           {!results.length && <p className="empty">{articles.length ? 'Nenhuma matéria encontrada com esses filtros.' : 'As matérias cadastradas na planilha aparecerão aqui.'}</p>}
         </section>
+        <div className="section-end"><BackToTop /></div>
 
         <dialog ref={dialog} id="article-filters" className="filter-dialog" aria-labelledby="filter-title"
           onKeyDown={event => {
@@ -432,6 +440,7 @@ export function App() {
                 <p>{profile.bio.skills}</p>
               </div>
             </div>
+            <div className="section-end"><BackToTop /></div>
           </div>
         </section>
         <EditorialArchive articles={articles} live={live} />
@@ -439,7 +448,7 @@ export function App() {
         <ContactSection />
       </main>
       <footer><div className="shell footer-inner"><span>{profile.name}</span>
-        <a className="back-top" href="#topo">Voltar ao início ↑</a>
+        <BackToTop />
       </div></footer>
     </MotionConfig>
   )
