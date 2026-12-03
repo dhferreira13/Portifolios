@@ -3,7 +3,7 @@
 import json
 import os
 
-from google.oauth2.credentials import Credentials
+from google.oauth2 import service_account
 from googleapiclient.discovery import build
 
 SPREADSHEET_ID = "1owEOEkvfbH0S_uHOToXR-lxG9Z9gEXzEGXCMhwoaWPk"
@@ -160,30 +160,27 @@ def verify(api, sheet_id, name, rows):
         raise RuntimeError("Regras de cor ausentes em D/E.")
 
 
-def rclone_credentials():
-    raw_token = os.environ.get("DRIVE_RCLONE_TOKEN")
-    if not raw_token:
-        raise SystemExit("Secret DRIVE_RCLONE_TOKEN indisponível.")
+def load_credentials():
+    raw_credentials = os.environ.get("GOOGLE_CREDENTIALS")
+    if not raw_credentials:
+        raise SystemExit("Secret GOOGLE_CREDENTIALS indisponível.")
     try:
-        token = json.loads(raw_token)
-    except json.JSONDecodeError:
-        raise SystemExit("DRIVE_RCLONE_TOKEN deve conter um objeto JSON OAuth.") from None
-    if not isinstance(token, dict):
-        raise SystemExit("DRIVE_RCLONE_TOKEN deve conter um objeto JSON OAuth.")
-    fields = ("client_id", "client_secret", "refresh_token")
-    missing = [field for field in fields if not isinstance(token.get(field), str) or not token[field].strip()]
-    if missing:
-        raise SystemExit(f"Campos OAuth ausentes em DRIVE_RCLONE_TOKEN: {', '.join(missing)}.")
-    return Credentials(
-        token=None,
-        token_uri="https://oauth2.googleapis.com/token",
-        scopes=["https://www.googleapis.com/auth/spreadsheets"],
-        **{field: token[field] for field in fields},
-    )
+        info = json.loads(raw_credentials)
+        if not isinstance(info, dict) or info.get("type") != "service_account":
+            raise ValueError("Tipo de credencial inválido")
+        return service_account.Credentials.from_service_account_info(
+            info,
+            scopes=[
+                "https://www.googleapis.com/auth/spreadsheets",
+                "https://www.googleapis.com/auth/drive",
+            ],
+        )
+    except (ValueError, TypeError, KeyError):
+        raise SystemExit("GOOGLE_CREDENTIALS deve conter um JSON válido de conta de serviço.") from None
 
 
 def main():
-    credentials = rclone_credentials()
+    credentials = load_credentials()
     api = build("sheets", "v4", credentials=credentials, cache_discovery=False).spreadsheets()
     sheets = api.get(spreadsheetId=SPREADSHEET_ID, fields=SHEET_FIELDS).execute()["sheets"]
     sheet = min(

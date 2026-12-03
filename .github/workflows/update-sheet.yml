@@ -23,5 +23,5 @@ jobs:
         run: python -m pip install 'google-api-python-client>=2,<3'
       - name: Atualizar e verificar a planilha
         env:
-          DRIVE_RCLONE_TOKEN: ${{ secrets.DRIVE_RCLONE_TOKEN }}
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
         run: python scripts/setup_sheet.py
