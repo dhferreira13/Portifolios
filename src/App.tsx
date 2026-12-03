@@ -17,12 +17,12 @@ const telephone = /^\+[1-9]\d{7,14}$/.test(profile.phone.number) ? `tel:${profil
 const phoneHref = telephone || safeUrl(profile.contacts.whatsapp)
 const asset = (path: string) => safeUrl(path) || `${import.meta.env.BASE_URL}${path}`
 const contactLinks = [
+  { id: 'linkedin', label: 'LinkedIn', url: safeUrl(profile.contacts.linkedin),
+    icon: <span className="linkedin-mark">in</span> },
   { id: 'email', label: 'E-mail', url: profile.contacts.email ? `mailto:${profile.contacts.email}` : '',
     icon: <span className="email-mark"><Mail size="64%" /></span> },
   { id: 'telefone', label: 'Telefone', url: phoneHref,
     icon: <span className="phone-mark"><Phone size="62%" /></span> },
-  { id: 'linkedin', label: 'LinkedIn', url: safeUrl(profile.contacts.linkedin),
-    icon: <span className="linkedin-mark">in</span> },
 ].filter(channel => channel.url)
 
 function ContactIcons() {
@@ -101,8 +101,11 @@ function ContactSection() {
   return (
     <section className="contact" id="contato" aria-labelledby="contact-title" tabIndex={-1}>
       <div className="shell contact-inner">
-        <div><h2 id="contact-title">Contato</h2><p>{profile.contactText}</p><ResumeDownload /></div>
-        <ContactIcons />
+        <div className="contact-copy"><h2 id="contact-title">Contato</h2><p>{profile.contactText}</p></div>
+        <div className="contact-actions">
+          <ContactIcons />
+          <ResumeDownload />
+        </div>
       </div>
     </section>
   )
@@ -398,7 +401,10 @@ export function App() {
                 ? <img src={asset(profile.portrait.src)} alt={profile.portrait.alt} fetchPriority="high" />
                 : <div className="portrait-placeholder" aria-hidden="true"><span className="cloud" /></div>}
             </motion.div>
-            <div className="hero-social"><ContactIcons /></div>
+            <div className="hero-social">
+              <ContactIcons />
+              <ResumeDownload />
+            </div>
           </div>
         </section>
         <section className="about" id="sobre-mim" aria-labelledby="about-title" tabIndex={-1}>
