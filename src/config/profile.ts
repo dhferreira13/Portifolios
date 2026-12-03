@@ -67,6 +67,11 @@ export const profile = {
       credit: 'Divulgação científica · Jornal UFG',
       url: 'https://www.instagram.com/reel/DVy4zkskXBm/',
     },
+    {
+      title: 'UFG: mudança de curso, transferência e reingresso',
+      credit: 'Comunicação institucional · UFG',
+      url: 'https://www.instagram.com/p/DPL9_CWEaA5/',
+    },
   ],
   phone: { label: '(62) 98465-9561', number: '+5562984659561' },
   contactText: 'Para conversar sobre pautas, projetos editoriais e oportunidades.',

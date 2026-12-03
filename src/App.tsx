@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useScroll } from 'motion/react'
-import { ArrowRight, Mail, Phone, Search, Menu, X, Funnel, Download, Play } from 'lucide-react'
+import { ArrowRight, Mail, Phone, Search, Menu, X, Funnel, Download, Play, Newspaper } from 'lucide-react'
 import { profile } from './config/profile'
 import { type Article, deskLabel, desks, livePortfolio, safeUrl, searchKey, snapshot, types } from './portfolio'
 
@@ -140,13 +140,15 @@ function Gallery() {
           ))}
         </div>
         <section className="gallery-videos" id="videos" aria-labelledby="gallery-videos-title">
-          <h3 id="gallery-videos-title">Vídeos</h3>
+          <h3 id="gallery-videos-title">Vídeos e publicações</h3>
           <ul className="video-grid">
             {profile.videos.map(({ title, credit, url }) => (
               <li key={url}>
                 <a className="video-link" href={url} target="_blank" rel="noopener noreferrer"
                   aria-label={`${title} — ${credit} (nova aba)`}>
-                  <span className="video-play" aria-hidden="true"><Play size={22} /></span>
+                  <span className="video-play" aria-hidden="true">
+                    {url.startsWith('https://www.instagram.com/reel/') ? <Play size={22} /> : <Newspaper size={22} />}
+                  </span>
                   <span>{title}<small className="video-credit">{credit}</small></span>
                   <ArrowRight size={20} aria-hidden="true" />
                 </a>
