@@ -83,7 +83,7 @@ function Header() {
         <nav id="main-nav" className="main-nav" data-open={open} aria-label="Navegação principal">
           <a href="#sobre-mim" onClick={() => setOpen(false)}>Sobre mim</a>
           <a href="#materias" onClick={() => setOpen(false)}>Matérias</a>
-          <a href="#galeria" onClick={() => setOpen(false)}>Galeria</a>
+          <a href="#videos" onClick={() => setOpen(false)}>Mídias Sociais</a>
           <a href="#contato" onClick={() => setOpen(false)}>Contato</a>
         </nav>
       </div>
@@ -117,59 +117,27 @@ function ContactSection() {
   )
 }
 
-function Gallery() {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const [selected, setSelected] = useState<(typeof profile.gallery)[number]>()
+function SocialMedia() {
   return (
-    <section className="gallery" id="galeria" aria-labelledby="gallery-title" tabIndex={-1}>
+    <section className="social-media" id="videos" aria-labelledby="media-title" tabIndex={-1}>
       <div className="shell">
-        <div className="section-heading"><h2 id="gallery-title">Galeria</h2></div>
-        <div className="gallery-grid">
-          {profile.gallery.map(photo => (
-            <figure key={photo.src}>
-              <button type="button" aria-label={`Ampliar: ${photo.caption}`} onClick={event => {
-                trigger.current = event.currentTarget
-                setSelected(photo)
-                dialog.current?.showModal()
-              }}>
-                <img src={asset(photo.src)} alt={photo.alt} loading="lazy" />
-              </button>
-              <figcaption>{photo.caption}</figcaption>
-            </figure>
+        <div className="section-heading"><h2 id="media-title">MÍDIAS SOCIAIS</h2></div>
+        <ul className="video-grid">
+          {profile.videos.map(({ title, credit, url }) => (
+            <li key={url}>
+              <a className="video-link" href={url} target="_blank" rel="noopener noreferrer"
+                aria-label={`${title} — ${credit} (nova aba)`}>
+                <span className="video-play" aria-hidden="true">
+                  {url.startsWith('https://www.instagram.com/reel/') ? <Play size={22} /> : <Newspaper size={22} />}
+                </span>
+                <span>{title}<small className="video-credit">{credit}</small></span>
+                <ArrowRight size={20} aria-hidden="true" />
+              </a>
+            </li>
           ))}
-        </div>
-        <section className="gallery-videos" id="videos" aria-labelledby="gallery-videos-title">
-          <h3 id="gallery-videos-title">Vídeos e publicações</h3>
-          <ul className="video-grid">
-            {profile.videos.map(({ title, credit, url }) => (
-              <li key={url}>
-                <a className="video-link" href={url} target="_blank" rel="noopener noreferrer"
-                  aria-label={`${title} — ${credit} (nova aba)`}>
-                  <span className="video-play" aria-hidden="true">
-                    {url.startsWith('https://www.instagram.com/reel/') ? <Play size={22} /> : <Newspaper size={22} />}
-                  </span>
-                  <span>{title}<small className="video-credit">{credit}</small></span>
-                  <ArrowRight size={20} aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+        </ul>
       </div>
       <div className="section-end"><BackToTop /></div>
-      <dialog ref={dialog} className="lightbox" aria-label="Imagem ampliada"
-        onClose={() => trigger.current?.focus()}
-        onClick={event => {
-          if (event.target === event.currentTarget) dialog.current?.close()
-        }}>
-        <div className="lightbox-content">
-          <button type="button" aria-label="Fechar imagem" onClick={() => dialog.current?.close()}>
-            <X size={24} aria-hidden="true" />
-          </button>
-          {selected && <figure><img src={asset(selected.src)} alt={selected.alt} /><figcaption>{selected.caption}</figcaption></figure>}
-        </div>
-      </dialog>
     </section>
   )
 }
@@ -422,9 +390,7 @@ export function App() {
               <motion.p className="role" variants={rise}>{profile.role} . {profile.institution.acronym}</motion.p>
             </motion.div>
             <motion.div className="hero-photo" initial={{ y: 12 }} animate={{ y: 0 }} transition={{ duration: 0.55 }}>
-              {profile.portrait.src
-                ? <img src={asset(profile.portrait.src)} alt={profile.portrait.alt} fetchPriority="high" />
-                : <div className="portrait-placeholder" aria-hidden="true"><span className="cloud" /></div>}
+              <img src={asset(profile.portrait.src)} alt={profile.portrait.alt} fetchPriority="high" />
             </motion.div>
             <div className="hero-social">
               <ContactIcons />
@@ -438,9 +404,9 @@ export function App() {
             <div className="about-content">
               <div>
                 <p className="about-intro">{profile.bio.introduction}</p>
+                <ResumeDownload />
                 <h3>Formação</h3>
                 <p>{profile.bio.education}</p>
-                <ResumeDownload />
               </div>
               <div>
                 <h3>Experiência profissional</h3>
@@ -461,7 +427,7 @@ export function App() {
           <div className="section-end"><BackToTop /></div>
         </section>
         <EditorialArchive articles={articles} live={live} />
-        <Gallery />
+        <SocialMedia />
         <ContactSection />
       </main>
       <footer><div className="shell footer-inner"><span>{profile.name}</span>

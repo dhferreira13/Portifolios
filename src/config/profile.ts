@@ -5,7 +5,7 @@ export const profile = {
   role: 'Jornalista',
   institution: { acronym: 'UFG', name: 'Universidade Federal de Goiás' },
   bio: {
-    introduction: 'Sou Thaís Cristina Teixeira, graduanda em Jornalismo pela Universidade Federal de Goiás (UFG).',
+    introduction: 'Sou Thais Teixeira, estudante de Jornalismo na Universidade Federal de Goiás (UFG). Gosto de esportes em geral e tenho o objetivo de atuar profissionalmente na área do jornalismo esportivo. No meu tempo livre gosto de assistir jogos de futebol, em especial os do meu time, ler, conversar com amigos e familiares e praticar esportes.',
     education: '8º período de Jornalismo, com previsão de conclusão em 2027.',
     experience: [
       {
@@ -38,14 +38,7 @@ export const profile = {
   image: 'images/redacao.webp',
   imageAlt: 'Caderno de anotações, caneta e jornal sobre uma mesa azul',
   // Caminhos relativos à pasta public/ ou URLs HTTPS.
-  portrait: { src: '', alt: 'Retrato oficial de Thaís Teixeira' },
-  gallery: [
-    {
-      src: 'images/redacao.webp',
-      alt: 'Caderno de anotações, caneta e jornal sobre uma mesa azul',
-      caption: 'Imagem editorial de apresentação',
-    },
-  ],
+  portrait: { src: 'images/thais-perfil.png', alt: 'Retrato de Thaís Teixeira' },
   videos: [
     {
       title: '23º Conpeex: campanha de inscrições',
