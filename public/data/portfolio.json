@@ -6,7 +6,8 @@
     "url": "https://ohoje.com/2024/05/02/eua-e-mexico-desistem-de-sediar-copa-feminina-de-2027-e-brasil-se-torna-favorito/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
   },
   {
     "title": "Goiás faz sua melhor campanha da Série B na era dos pontos corridos após 10 rodadas",
@@ -15,7 +16,8 @@
     "url": "https://ohoje.com/2025/06/03/campanha-do-goias-na-serie-b-e-a-melhor-da-era-dos-pontos-corridos-apos-10-rodadas/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
   },
   {
     "title": "“Uma vitória em clássico nesse momento é tudo que o Atlético precisa”, declara Mancini",
@@ -24,7 +26,8 @@
     "url": "https://ohoje.com/2025/05/30/uma-vitoria-em-classico-nesse-momento-e-tudo-que-o-atletico-precisa-declara-mancini/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
   },
   {
     "title": "Clubes Goianos se preparam para estrear nas divisões do Brasileirão",
@@ -33,7 +36,8 @@
     "url": "https://ohoje.com/2025/03/27/clubes-goianos-se-preparam-para-estrear-nas-divisoes-do-brasileirao/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
   },
   {
     "title": "Goiás vende mais de 30 mil ingressos para a final da Copa Verde 2025",
@@ -42,7 +46,8 @@
     "url": "https://ohoje.com/2025/04/23/goias-vende-mais-de-30-mil-ingressos-para-a-final-da-copa-verde-2025/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
   },
   {
     "title": "Goianésia x Goiás: Confira possivel escalação, arbitragem e onde assistir",
@@ -51,7 +56,8 @@
     "url": "https://ohoje.com/2025/02/15/goianesia-x-goias-confira-possivel-escalacao-arbitragem-e-onde-assistir/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
   },
   {
     "title": "Período seco eleva risco de incêndios florestais em Goiás",
@@ -60,7 +66,8 @@
     "url": "https://labnoticias.jor.br/2026/06/17/periodo-seco-eleva-risco-de-incendios-florestais-em-goias/",
     "type": "Reportagem",
     "desk": "Outros",
-    "customDesk": "Meio Ambiente"
+    "customDesk": "Meio Ambiente",
+    "highlight": ""
   },
   {
     "title": "Apesar de ver erros no Goiás, Mancini admite melhora do time",
@@ -69,7 +76,8 @@
     "url": "https://ohoje.com/2025/05/02/apesar-de-ver-erros-no-goias-mancini-admite-melhora-do-time/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
   },
   {
     "title": "Juninho destaca importância de identidade com o clube em apresentação no Goiás",
@@ -78,7 +86,8 @@
     "url": "https://ohoje.com/2025/01/07/juninho-destaca-importancia-de-identidade-com-o-clube-em-apresentacao-no-goias/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
   },
   {
     "title": "“O Coritiba é um adversário que vai nos impor dificuldade”, declara Mancini",
@@ -87,7 +96,8 @@
     "url": "https://ohoje.com/2025/05/10/mancini-declara-que-coritiba-vai-impor-dificuldade-para-o-goias/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
   },
   {
     "title": "Goiás bate o Brasiliense nos pênaltis e está classificado para final da Copa Verde",
@@ -96,7 +106,8 @@
     "url": "https://ohoje.com/2025/03/19/goias-bate-o-brasiliense-nos-penaltis-e-esta-classificado-para-final-da-copa-verde/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
   },
   {
     "title": "“Quero mostrar para a torcida que eles contrataram um baita jogador, declara Benítez novo camisa 10 do Goiás",
@@ -105,7 +116,8 @@
     "url": "https://ohoje.com/2025/06/04/quero-mostrar-para-a-torcida-que-eles-contrataram-um-baita-jogador-declara-benitez-novo-camisa-10-do-goias/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
   },
   {
     "title": "De virada, Goiás vence o Atlético por 2×1",
@@ -114,6 +126,17 @@
     "url": "https://ohoje.com/2025/05/31/de-virada-goias-vence-o-atletico-por-2x1/",
     "type": "Notícia",
     "desk": "Esportes",
-    "customDesk": ""
+    "customDesk": "",
+    "highlight": ""
+  },
+  {
+    "title": "Goiânia terá 290 pontos de vacinação antirrábica em setembro",
+    "subtitle": "A vacinação tem o objetivo de prevenir a disseminação da doença. Serão disponibilizados locais aplicação do imunizante em todas as regiões",
+    "outlet": "O Hoje",
+    "url": "https://ohoje.com/2024/09/11/goiania-tera-290-pontos-de-vacinacao-antirrabica-em-setembro/",
+    "type": "Notícia",
+    "desk": "Cidades",
+    "customDesk": "",
+    "highlight": ""
   }
 ]
