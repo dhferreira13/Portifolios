@@ -5,6 +5,7 @@ import os
 
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 
 SPREADSHEET_ID = "1owEOEkvfbH0S_uHOToXR-lxG9Z9gEXzEGXCMhwoaWPk"
 HEADERS = ("Título", "Subtítulo", "Link", "Tipo", "Editoria", "Caso Outros Escreva Aqui")
@@ -114,7 +115,7 @@ def make_requests(sheet, header_cells):
 
 
 def same_color_rule(actual, expected, *, ignore_end_row=False):
-    actual_ranges = actual.get("ranges", [])
+    actual_ranges = [{"sheetId": 0, **area} for area in actual.get("ranges", [])]
     expected_ranges = expected["ranges"]
     if ignore_end_row:
         actual_ranges, expected_ranges = (
@@ -210,8 +211,17 @@ def main():
     data = result["sheets"][0].get("data", [{}])[0]
     header_cells = data.get("rowData", [{}])[0].get("values", [])
     requests, rows = make_requests(sheet, header_cells)
-    api.batchUpdate(spreadsheetId=SPREADSHEET_ID, body={"requests": requests}).execute()
-    verify(api, props["sheetId"], name, rows)
+    try:
+        api.batchUpdate(spreadsheetId=SPREADSHEET_ID, body={"requests": requests}).execute()
+    except HttpError as error:
+        print(f"::error::Falha no batchUpdate do Google Sheets (HTTP {error.resp.status}).")
+        raise
+    try:
+        verify(api, props["sheetId"], name, rows)
+    except (HttpError, KeyError, IndexError, RuntimeError) as error:
+        detail = str(error) if isinstance(error, RuntimeError) else type(error).__name__
+        print(f"::error::Falha na verificação após a atualização: {detail}")
+        raise
     print(f"OK | A1:F1 + dropdowns D/E aplicados | Aba: {title}")
 
 
