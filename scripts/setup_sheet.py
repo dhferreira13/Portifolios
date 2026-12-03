@@ -139,7 +139,7 @@ def verify(api, sheet_id, name, rows):
     response = api.get(
         spreadsheetId=SPREADSHEET_ID,
         ranges=[f"{name}!A1:F1"],
-        fields=f"{SHEET_FIELDS[:-1]},data(rowData(values("
+        fields="sheets(properties(sheetId,gridProperties(frozenRowCount)),data(rowData(values("
                "userEnteredValue,userEnteredFormat(textFormat(bold))))))",
     ).execute()
     sheet = response["sheets"][0]
@@ -164,12 +164,14 @@ def verify(api, sheet_id, name, rows):
     ):
         raise RuntimeError("Validação divergente em D/E.")
     expected_rules = list(color_rules(sheet_id, rows))
-    actual_rules = sheet.get("conditionalFormats", [])[:len(expected_rules)]
+    properties = api.get(spreadsheetId=SPREADSHEET_ID, fields=SHEET_FIELDS).execute()
+    full_sheet = next(item for item in properties["sheets"] if item["properties"]["sheetId"] == sheet_id)
+    actual_rules = full_sheet.get("conditionalFormats", [])[:len(expected_rules)]
     if len(actual_rules) != len(expected_rules) or not all(
         same_color_rule(actual, expected)
         for actual, expected in zip(actual_rules, expected_rules)
     ):
-        raise RuntimeError("Formatação condicional divergente em D/E.")
+        raise RuntimeError(f"Formatação condicional divergente em D/E ({len(actual_rules)} regras lidas).")
 
 
 def load_credentials():
