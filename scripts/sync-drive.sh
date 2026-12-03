@@ -8,28 +8,17 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 snapshot="$work/snapshot"
 mkdir -p "$snapshot" drive-mirror
-rsync -a -- drive-mirror/ "$snapshot/"
-flags=(--drive-export-formats docx,xlsx,pptx,svg,pdf --drive-skip-shortcuts --fast-list --retries 3)
-filters=(--exclude '**/.git/**' --exclude '**/.git')
-rclone lsjson portfolios: --recursive --files-only --hash --hash-type MD5 "${flags[@]}" "${filters[@]}" > "$work/index.json"
-python3 - "$work/index.json" > "$work/no-hash.txt" <<'PY'
-import json
-import sys
-from pathlib import Path
-
-seen = set()
-for item in json.loads(Path(sys.argv[1]).read_text(encoding='utf-8')):
-    path = item['Path']
-    if path in seen or any(character in path for character in '\r\n'):
-        raise SystemExit('A origem tem caminhos duplicados ou incompatíveis com o espelho.')
-    seen.add(path)
-    if not item.get('Hashes', {}).get('MD5'):
-        print(path)
-PY
-rclone sync portfolios: "$snapshot" --checksum --checkers 16 --transfers 8 --stats 30s "${flags[@]}" "${filters[@]}"
-if [[ -s "$work/no-hash.txt" ]]; then
-  rclone copy portfolios: "$snapshot" --ignore-times --files-from-raw "$work/no-hash.txt" "${flags[@]}"
+flags=(--drive-export-formats docx,xlsx,pptx,svg,pdf --drive-skip-shortcuts --retries 3)
+echo 'Listando o Drive'
+rclone lsjson portfolios: --recursive --files-only --hash --hash-type MD5 --fast-list "${flags[@]}" --exclude '**/.git/**' --exclude '**/.git' > "$work/index.json"
+python3 scripts/prepare-drive-snapshot.py prepare "$work/index.json" drive-mirror "$snapshot" > "$work/transfer.txt"
+count=$(wc -l < "$work/transfer.txt")
+echo "Arquivos para transferir: $count"
+if (( count > 0 )); then
+  if (( count <= 20 )); then traversal=(--no-traverse); else traversal=(--fast-list); fi
+  rclone copy portfolios: "$snapshot" --ignore-times --files-from-raw "$work/transfer.txt" --transfers 8 --stats 30s "${traversal[@]}" "${flags[@]}"
 fi
+python3 scripts/prepare-drive-snapshot.py verify "$work/index.json" drive-mirror "$snapshot"
 if find "$snapshot" -type f -size +100M -print -quit | grep -q .; then
   echo 'O espelho contém um arquivo acima de 100 MiB.' >&2
   exit 1
