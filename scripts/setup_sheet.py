@@ -19,7 +19,6 @@ COLORS = (
     {"red": 0.91, "green": 0.83, "blue": 0.98},
     {"red": 0.98, "green": 0.81, "blue": 0.86},
 )
-MARKER = 'N("setup_sheet.py")'
 SHEET_FIELDS = "sheets(properties(sheetId,title,index,sheetType,gridProperties),conditionalFormats)"
 
 
@@ -46,16 +45,13 @@ def dropdown_range(sheet_id, column, rows):
 
 def color_rules(sheet_id, rows):
     for column, options in OPTIONS.items():
-        cell = f"{chr(65 + column)}2"
         for option, color in zip(options, COLORS):
             yield {
                 "ranges": [dropdown_range(sheet_id, column, rows)],
                 "booleanRule": {
                     "condition": {
-                        "type": "CUSTOM_FORMULA",
-                        "values": [{
-                            "userEnteredValue": f'=AND(EXACT({cell},"{option}"),{MARKER}=0)',
-                        }],
+                        "type": "TEXT_EQ",
+                        "values": [{"userEnteredValue": option}],
                     },
                     "format": {"backgroundColorStyle": {"rgbColor": color}},
                 },
@@ -108,13 +104,34 @@ def make_requests(sheet, header_cells):
             "range": dropdown_range(sheet_id, column, rows),
             "rule": validation(options),
         }})
+    rules = list(color_rules(sheet_id, rows))
     for index, rule in reversed(list(enumerate(sheet.get("conditionalFormats", [])))):
-        values = rule.get("booleanRule", {}).get("condition", {}).get("values", [])
-        if any(MARKER in value.get("userEnteredValue", "") for value in values):
+        if any(same_color_rule(rule, expected, ignore_end_row=True) for expected in rules):
             requests.append({"deleteConditionalFormatRule": {"sheetId": sheet_id, "index": index}})
-    for index, rule in enumerate(color_rules(sheet_id, rows)):
+    for index, rule in enumerate(rules):
         requests.append({"addConditionalFormatRule": {"rule": rule, "index": index}})
     return requests, rows
+
+
+def same_color_rule(actual, expected, *, ignore_end_row=False):
+    actual_ranges = actual.get("ranges", [])
+    expected_ranges = expected["ranges"]
+    if ignore_end_row:
+        actual_ranges, expected_ranges = (
+            [{key: value for key, value in area.items() if key != "endRowIndex"} for area in ranges]
+            for ranges in (actual_ranges, expected_ranges)
+        )
+    actual_rule = actual.get("booleanRule", {})
+    expected_rule = expected["booleanRule"]
+    actual_format = actual_rule.get("format", {})
+    actual_color = actual_format.get("backgroundColorStyle", {}).get("rgbColor", {})
+    expected_color = expected_rule["format"]["backgroundColorStyle"]["rgbColor"]
+    return (
+        actual_ranges == expected_ranges
+        and actual_rule.get("condition") == expected_rule["condition"]
+        and actual_format.keys() <= {"backgroundColor", "backgroundColorStyle"}
+        and all(abs(actual_color.get(key, 0) - value) <= 1e-5 for key, value in expected_color.items())
+    )
 
 
 def verify(api, sheet_id, name, rows):
@@ -145,19 +162,13 @@ def verify(api, sheet_id, name, rows):
         for row in data_rows
     ):
         raise RuntimeError("Validação divergente em D/E.")
-    for actual, expected_rule in zip(sheet.get("conditionalFormats", []), color_rules(sheet_id, rows), strict=False):
-        actual_rule = actual.get("booleanRule", {})
-        expected_boolean = expected_rule["booleanRule"]
-        actual_color = actual_rule.get("format", {}).get("backgroundColorStyle", {}).get("rgbColor", {})
-        expected_color = expected_boolean["format"]["backgroundColorStyle"]["rgbColor"]
-        if (
-            actual["ranges"] != expected_rule["ranges"]
-            or actual_rule.get("condition") != expected_boolean["condition"]
-            or any(abs(actual_color.get(key, 0) - value) > 1e-5 for key, value in expected_color.items())
-        ):
-            raise RuntimeError("Formatação condicional divergente em D/E.")
-    if len(sheet.get("conditionalFormats", [])) < sum(map(len, OPTIONS.values())):
-        raise RuntimeError("Regras de cor ausentes em D/E.")
+    expected_rules = list(color_rules(sheet_id, rows))
+    actual_rules = sheet.get("conditionalFormats", [])[:len(expected_rules)]
+    if len(actual_rules) != len(expected_rules) or not all(
+        same_color_rule(actual, expected)
+        for actual, expected in zip(actual_rules, expected_rules)
+    ):
+        raise RuntimeError("Formatação condicional divergente em D/E.")
 
 
 def load_credentials():
