@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useScroll } from 'motion/react'
-import { ArrowDown, ArrowUpRight, AtSign, Camera, BriefcaseBusiness, Mail, MessageCircle, Search } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, AtSign, Camera, BriefcaseBusiness, Mail, MessageCircle, Search, Menu, X, Copy } from 'lucide-react'
 import { profile } from './config/profile'
 import { type Article, deskLabel, desks, livePortfolio, safeUrl, searchKey, snapshot, types } from './portfolio'
 
@@ -33,6 +33,85 @@ function Contacts({ iconsOnly = false }: { iconsOnly?: boolean }) {
       </li>
     ))}
   </ul>
+}
+
+function Header() {
+  const [open, setOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+
+  return (
+    <header className="masthead" onKeyDown={event => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false)
+        toggle.current?.focus()
+      }
+    }}>
+      <div className="shell masthead-inner">
+        <a className="wordmark" href="#inicio" onClick={() => setOpen(false)}>Portfólio profissional</a>
+        <button ref={toggle} className="menu-toggle" type="button" aria-expanded={open}
+          aria-controls="main-nav" aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+          onClick={() => setOpen(value => !value)}>
+          {open ? <X size={23} aria-hidden="true" /> : <Menu size={23} aria-hidden="true" />}
+        </button>
+        <nav id="main-nav" className="main-nav" data-open={open} aria-label="Navegação principal">
+          <a href="#acervo" onClick={() => setOpen(false)}>Matérias</a>
+          <a href="#contato" onClick={() => setOpen(false)}>Contato</a>
+          {contactLinks.length > 0 && <Contacts iconsOnly />}
+        </nav>
+      </div>
+    </header>
+  )
+}
+
+function ContactSection() {
+  const [feedback, setFeedback] = useState('')
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(profile.contacts.email)
+      setFeedback('E-mail copiado.')
+    } catch {
+      setFeedback('Não foi possível copiar. Use o link de e-mail.')
+    }
+  }
+  return (
+    <section className="contact" id="contato" aria-labelledby="contact-title" tabIndex={-1}>
+      <div className="shell contact-inner">
+        <div><h2 id="contact-title">Contato</h2><p>{profile.contactText}</p></div>
+        <div>
+          {contactLinks.length > 0 ? <Contacts /> : <p>Contatos profissionais em breve.</p>}
+          {profile.contacts.email && (
+            <>
+              <button className="copy-email" type="button" onClick={copyEmail}>
+                <Copy size={16} aria-hidden="true" /> Copiar e-mail
+              </button>
+              <p role="status">{feedback}</p>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function FilterChips({ label, options, selected, onChange }: {
+  label: string
+  options: { value: string; label: string }[]
+  selected: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <motion.fieldset className="chip-field" variants={rise}>
+      <legend>{label}</legend>
+      <div className="chip-list">
+        {options.map(option => (
+          <button className="filter-chip" type="button" key={option.value}
+            aria-pressed={selected === option.value} onClick={() => onChange(option.value)}>
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </motion.fieldset>
+  )
 }
 
 function usePortfolio() {
@@ -107,6 +186,7 @@ export function App() {
   const { articles, live } = usePortfolio()
   const { scrollYProgress } = useScroll()
   const [query, setQuery] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
   const [desk, setDesk] = useState('')
   const [type, setType] = useState('')
   const [outlet, setOutlet] = useState('')
@@ -138,18 +218,12 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <motion.div className="progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
-      <header className="masthead">
-        <div className="shell masthead-inner">
-          <a className="wordmark" href="#inicio">{profile.name}</a>
-          <nav aria-label="Navegação principal"><a href="#acervo">Acervo</a><a href="#contato">Contato</a></nav>
-          {contactLinks.length > 0 && <Contacts iconsOnly />}
-        </div>
-      </header>
+      <Header />
       <main id="inicio">
         <section className="shell hero" aria-labelledby="hero-title">
           <motion.div className="hero-copy" variants={reveal} initial="rest" animate="enter">
-            <motion.p className="role" variants={rise}>{profile.role}</motion.p>
             <motion.h1 id="hero-title" variants={rise}>{profile.name}</motion.h1>
+            <motion.p className="role" variants={rise}>{profile.role}</motion.p>
             <motion.p className="intro" variants={rise}>{profile.introduction}</motion.p>
             <motion.div className="hero-actions" variants={rise}>
               <a className="button" href="#acervo">Explorar acervo <ArrowDown size={17} aria-hidden="true" /></a>
@@ -157,44 +231,46 @@ export function App() {
             </motion.div>
           </motion.div>
           <motion.figure className="hero-photo" initial={{ y: 18 }} animate={{ y: 0 }} transition={{ duration: 0.65 }}>
-            <img src={`${import.meta.env.BASE_URL}images/redacao.webp`} alt="Caderno de anotações, caneta e jornal sobre uma mesa azul" width="900" height="670" fetchPriority="high" />
+            <img src={`${import.meta.env.BASE_URL}${profile.image}`} alt={profile.imageAlt} width="900" height="670" fetchPriority="high" />
           </motion.figure>
           <dl className="metrics">
             {metrics.map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value.toLocaleString('pt-BR')}</dd></div>)}
           </dl>
         </section>
-        <section className="archive" id="acervo" aria-labelledby="archive-title">
+        <section className="archive" id="acervo" aria-labelledby="archive-title" tabIndex={-1}>
           <div className="shell">
             <div className="section-heading">
               <h2 id="archive-title">Acervo</h2>
               <p className="status" role="status"><span data-live={live} />{live ? 'Acervo atualizado automaticamente' : 'Exibindo o acervo salvo'}</p>
             </div>
             <motion.div className="filters" variants={reveal} initial="rest" animate="enter" role="search" aria-label="Buscar matérias">
-              <motion.label variants={rise} className="search-field">
-                <span>Busca</span>
-                <span className="input-wrap"><Search size={18} aria-hidden="true" /><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar no acervo" /></span>
-              </motion.label>
-              <motion.label variants={rise}>Editoria
-                <select value={desk} onChange={e => setDesk(e.target.value)}>
-                  <option value="">Todas</option>
-                  {desks.map(item => <option key={item}>{item}</option>)}
-                  {custom.length > 0 && <optgroup label="Editorias personalizadas">
-                    {custom.map(item => <option key={item} value={`custom:${item}`}>{item}</option>)}
-                  </optgroup>}
-                </select>
-              </motion.label>
-              <motion.label variants={rise}>Tipo
-                <select value={type} onChange={e => setType(e.target.value)}>
-                  <option value="">Todos</option>
-                  {types.map(item => <option key={item}>{item}</option>)}
-                </select>
-              </motion.label>
+              <motion.div variants={rise} className="search-field">
+                <label htmlFor="archive-search">Busca</label>
+                <div className="input-wrap">
+                  <Search size={18} aria-hidden="true" />
+                  <input id="archive-search" ref={searchInput} type="search" value={query}
+                    onChange={event => setQuery(event.target.value)} placeholder="Buscar no acervo" />
+                  {query && <button type="button" className="clear-search" aria-label="Limpar busca" onClick={() => {
+                    setQuery('')
+                    searchInput.current?.focus()
+                  }}><X size={18} aria-hidden="true" /></button>}
+                </div>
+              </motion.div>
               <motion.label variants={rise}>Veículo
                 <select value={outlet} onChange={e => setOutlet(e.target.value)}>
                   <option value="">Todos os veículos</option>
                   {outlets.map(item => <option key={item}>{item}</option>)}
                 </select>
               </motion.label>
+              <FilterChips label="Editoria" selected={desk} onChange={setDesk} options={[
+                { value: '', label: 'Todas' },
+                ...desks.map(label => ({ value: label, label })),
+                ...custom.map(label => ({ value: `custom:${label}`, label })),
+              ]} />
+              <FilterChips label="Tipo" selected={type} onChange={setType} options={[
+                { value: '', label: 'Todos' },
+                ...types.map(label => ({ value: label, label })),
+              ]} />
             </motion.div>
             <div className="result-bar">
               <p aria-live="polite">{results.length} {results.length === 1 ? 'matéria' : 'matérias'}</p>
@@ -208,14 +284,12 @@ export function App() {
             {results.length === 0 && <p className="empty">{articles.length ? 'Nenhuma matéria encontrada com esses filtros.' : 'As matérias cadastradas na planilha aparecerão aqui.'}</p>}
           </div>
         </section>
-        <section className="contact" id="contato" aria-labelledby="contact-title">
-          <div className="shell contact-inner">
-            <div><h2 id="contact-title">Contato</h2><p>{profile.contactText}</p></div>
-            {contactLinks.length > 0 ? <Contacts /> : <p>Contatos profissionais em breve.</p>}
-          </div>
-        </section>
+        <ContactSection />
       </main>
-      <footer><div className="shell"><span>{profile.name}</span><a href="#inicio">Voltar ao início ↑</a></div></footer>
+      <footer><div className="shell footer-inner"><span>{profile.name}</span>
+        {contactLinks.length > 0 && <Contacts iconsOnly />}
+        <a className="back-top" href="#inicio">Voltar ao início ↑</a>
+      </div></footer>
     </MotionConfig>
   )
 }

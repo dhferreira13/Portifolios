@@ -6,7 +6,7 @@ Site editorial em React, TypeScript, Vite, Tailwind CSS e Motion. A versão est�
 
 Com Node.js 22 ou superior, rode `npm ci`, `npm run dev` e, para validar a entrega, `npm run build`. A saída fica em `dist/`. Em Vercel ou Cloudflare Pages, configure `npm run build` como comando de build e `dist` como diretório de saída.
 
-Edite [src/config/profile.ts](src/config/profile.ts) para ajustar a apresentação, o e-mail, os links profissionais e o domínio. Os contatos aparecem assim que os campos forem preenchidos. Ao definir o hostname, o build preenche o modelo `public/CNAME` na saída `dist/CNAME` e adiciona a URL canônica.
+Edite [src/config/profile.ts](src/config/profile.ts) para ajustar a apresentação, o e-mail, os links profissionais e o domínio. Os contatos aparecem assim que os campos forem preenchidos. Ao definir o hostname, o build preenche o modelo `public/CNAME` na saída `dist/CNAME` e adiciona a URL canônica. O build também gera metadados de SEO e compartilhamento, dados estruturados em JSON-LD e os arquivos `robots.txt` e `sitemap.xml`. Sem domínio próprio, as URLs usam o endereço do GitHub Pages em `pagesUrl`.
 
 ## Planilha e publicação
 

@@ -6,3 +6,5 @@ export function render() {
 }
 
 export { profile } from './config/profile'
+
+export { snapshot, safeUrl } from './portfolio'

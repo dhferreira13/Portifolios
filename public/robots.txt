@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dhferreira13.github.io/Portifolios/sitemap.xml
