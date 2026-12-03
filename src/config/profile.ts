@@ -6,7 +6,7 @@ export const profile = {
   institution: { acronym: 'UFG', name: 'Universidade Federal de Goiás' },
   bio: {
     introduction: 'Sou Thaís Cristina Teixeira, graduanda em Jornalismo pela Universidade Federal de Goiás (UFG).',
-    education: '8º período de Jornalismo, com previsão de conclusão em 2026.',
+    education: '8º período de Jornalismo, com previsão de conclusão em 2027.',
     experience: [
       {
         organization: 'Secretaria de Comunicação da UFG (Secom)',
