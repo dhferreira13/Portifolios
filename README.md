@@ -2,7 +2,9 @@
 
 Site editorial em React, TypeScript, Vite, Tailwind CSS e Motion. A versão estática renderiza o acervo no HTML e funciona com a cópia salva em `public/data/portfolio.json` quando a consulta ao Google Sheets estiver indisponível.
 
-## Hospedagem gratuita
+## Live Demo / Deploy
+
+[Abrir o portfólio publicado](https://dhferreira13.github.io/Portifolios/)
 
 O deploy principal usa **GitHub Pages** com o endereço HTTPS padrão do repositório. Em **Settings → Pages**, a fonte é **GitHub Actions**. O workflow `deploy-pages.yml` publica o site a partir da branch `main`. O domínio próprio é opcional.
 
