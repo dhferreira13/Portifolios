@@ -112,8 +112,6 @@ h2 { font-size: clamp(2.55rem, 6vw, 5.8rem); font-weight: 700; letter-spacing: -
 .contact .social-mark { width: 44px; height: 44px; }
 .contact .linkedin-mark { font-size: 2.05rem; }
 .contact .email-mark, .contact .phone-mark { border-width: 2px; }
-.contact-details { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; }
-.contact-details li:target { outline: 2px solid var(--cream); outline-offset: 3px; }
 footer { border-top: 1px solid rgb(255 247 234 / .4); }
 .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 18px; padding-block: 12px; }
 

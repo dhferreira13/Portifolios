@@ -23,7 +23,7 @@ const contactLinks = [
     icon: <span className="phone-mark"><Phone size="62%" /></span> },
   { id: 'linkedin', label: 'LinkedIn', url: safeUrl(profile.contacts.linkedin),
     icon: <span className="linkedin-mark">in</span> },
-]
+].filter(channel => channel.url)
 
 function ContactIcons() {
   const [feedback, setFeedback] = useState('')
@@ -45,7 +45,7 @@ function ContactIcons() {
           const external = /^https?:/.test(url)
           return (
             <li key={id}>
-              <a href={url || `#canal-${id}`} aria-label={label}
+              <a href={url} aria-label={label}
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noopener noreferrer' : undefined}
                 onClick={id === 'email' && url ? copyEmail : undefined}>
@@ -102,14 +102,7 @@ function ContactSection() {
     <section className="contact" id="contato" aria-labelledby="contact-title" tabIndex={-1}>
       <div className="shell contact-inner">
         <div><h2 id="contact-title">Contato</h2><p>{profile.contactText}</p><ResumeDownload /></div>
-        <div>
-          <ContactIcons />
-          <ul className="contact-details">
-            {contactLinks.filter(channel => !channel.url).map(({ id, label }) => (
-              <li id={`canal-${id}`} tabIndex={-1} key={id}>{label} a publicar</li>
-            ))}
-          </ul>
-        </div>
+        <ContactIcons />
       </div>
     </section>
   )
