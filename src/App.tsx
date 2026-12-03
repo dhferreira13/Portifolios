@@ -389,7 +389,7 @@ export function App() {
               <motion.h1 id="hero-title" variants={rise}>{profile.name.split(' ').map(word => <span key={word}>{word}</span>)}</motion.h1>
               <motion.p className="role" variants={rise}>{profile.role} . {profile.institution.acronym}</motion.p>
             </motion.div>
-            <motion.div className="hero-photo" initial={{ y: 12 }} animate={{ y: 0 }} transition={{ duration: 0.55 }}>
+            <motion.div className="hero-photo" initial={{ opacity: 0.9 }} animate={{ opacity: 1 }} transition={{ duration: 0.55 }}>
               <img src={asset(profile.portrait.src)} alt={profile.portrait.alt} fetchPriority="high" />
             </motion.div>
             <div className="hero-social">
