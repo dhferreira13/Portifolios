@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "animate.css": "4.1.1",
+    "animejs": "5.0.0",
+    "astro": "7.4.14",
+    "handsontable": "19.0.0",
+    "liquido": "1.5.2",
+    "lottie-web": "5.13.0",
+    "motion": "14.14.0",
+    "pinme": "2.0.12"
+  }
+}

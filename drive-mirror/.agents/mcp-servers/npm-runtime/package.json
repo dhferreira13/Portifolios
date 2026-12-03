@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@playwright/mcp": "0.0.86",
+    "context-mode": "2.2.4"
+  }
+}
