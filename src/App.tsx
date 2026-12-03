@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useScroll } from 'motion/react'
-import { ArrowRight, Mail, MessageCircle, Phone, Search, Menu, X, Copy, Funnel, Download } from 'lucide-react'
+import { ArrowRight, Mail, Phone, Search, Menu, X, Funnel, Download } from 'lucide-react'
 import { profile } from './config/profile'
 import { type Article, deskLabel, desks, livePortfolio, safeUrl, searchKey, snapshot, types } from './portfolio'
 
@@ -13,30 +13,51 @@ const rise = {
   enter: { y: 0, transition: { duration: 0.5 } },
 }
 
-const contactLinks = [
-  { id: 'linkedin', label: 'LinkedIn', url: safeUrl(profile.contacts.linkedin), icon: <span className="linkedin-mark">in</span> },
-  { id: 'instagram', label: 'Instagram', url: safeUrl(profile.contacts.instagram), icon: <span className="instagram-mark" /> },
-  { id: 'email', label: 'E-mail', url: profile.contacts.email ? `mailto:${profile.contacts.email}` : '',
-    icon: <span className="email-mark"><Mail size="64%" /></span> },
-  { id: 'whatsapp', label: 'WhatsApp', url: safeUrl(profile.contacts.whatsapp),
-    icon: <span className="whatsapp-mark"><MessageCircle size="100%" /><Phone size="53%" /></span> },
-]
 const telephone = /^\+[1-9]\d{7,14}$/.test(profile.phone.number) ? `tel:${profile.phone.number}` : ''
 const phoneHref = telephone || safeUrl(profile.contacts.whatsapp)
 const asset = (path: string) => safeUrl(path) || `${import.meta.env.BASE_URL}${path}`
+const contactLinks = [
+  { id: 'email', label: 'E-mail', url: profile.contacts.email ? `mailto:${profile.contacts.email}` : '',
+    icon: <span className="email-mark"><Mail size="64%" /></span> },
+  { id: 'telefone', label: 'Telefone', url: phoneHref,
+    icon: <span className="phone-mark"><Phone size="62%" /></span> },
+  { id: 'linkedin', label: 'LinkedIn', url: safeUrl(profile.contacts.linkedin),
+    icon: <span className="linkedin-mark">in</span> },
+]
 
 function ContactIcons() {
-  return <ul className="social-icons">
-    {contactLinks.map(({ id, label, url, icon }) => (
-      <li key={id}>
-        <a href={url || `#canal-${id}`} aria-label={label}
-          target={url.startsWith('https:') || url.startsWith('http:') ? '_blank' : undefined}
-          rel={url.startsWith('https:') || url.startsWith('http:') ? 'noopener noreferrer' : undefined}>
-          <span className="social-mark" aria-hidden="true">{icon}</span>
-        </a>
-      </li>
-    ))}
-  </ul>
+  const [feedback, setFeedback] = useState('')
+
+  async function copyEmail() {
+    setFeedback('')
+    try {
+      await navigator.clipboard.writeText(profile.contacts.email)
+      setFeedback('E-mail copiado para sua área de transferência.')
+    } catch {
+      setFeedback('Não foi possível copiar o e-mail.')
+    }
+  }
+
+  return (
+    <div className="contact-channels">
+      <ul className="social-icons">
+        {contactLinks.map(({ id, label, url, icon }) => {
+          const external = /^https?:/.test(url)
+          return (
+            <li key={id}>
+              <a href={url || `#canal-${id}`} aria-label={label}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+                onClick={id === 'email' && url ? copyEmail : undefined}>
+                <span className="social-mark" aria-hidden="true">{icon}</span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="contact-feedback" role="status">{feedback}</p>
+    </div>
+  )
 }
 
 function Header() {
@@ -77,15 +98,6 @@ function ResumeDownload() {
 }
 
 function ContactSection() {
-  const [feedback, setFeedback] = useState('')
-  async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText(profile.contacts.email)
-      setFeedback('E-mail copiado.')
-    } catch {
-      setFeedback('Não foi possível copiar. Use o link de e-mail.')
-    }
-  }
   return (
     <section className="contact" id="contato" aria-labelledby="contact-title" tabIndex={-1}>
       <div className="shell contact-inner">
@@ -96,17 +108,7 @@ function ContactSection() {
             {contactLinks.filter(channel => !channel.url).map(({ id, label }) => (
               <li id={`canal-${id}`} tabIndex={-1} key={id}>{label} a publicar</li>
             ))}
-            {!phoneHref && <li id="canal-telefone" tabIndex={-1}>Telefone a publicar</li>}
           </ul>
-          {phoneHref && <a className="contact-phone" href={phoneHref}><Phone size={17} aria-hidden="true" /> {profile.phone.label}</a>}
-          {profile.contacts.email && (
-            <>
-              <button className="copy-email" type="button" onClick={copyEmail}>
-                <Copy size={16} aria-hidden="true" /> Copiar e-mail
-              </button>
-              <p role="status">{feedback}</p>
-            </>
-          )}
         </div>
       </div>
     </section>
