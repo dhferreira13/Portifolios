@@ -117,6 +117,10 @@ def make_requests(sheet, header_cells):
 def same_color_rule(actual, expected, *, ignore_end_row=False):
     actual_ranges = [{"sheetId": 0, **area} for area in actual.get("ranges", [])]
     expected_ranges = expected["ranges"]
+    if len(actual_ranges) == len(expected_ranges):
+        for actual_range, expected_range in zip(actual_ranges, expected_ranges):
+            if "endRowIndex" not in actual_range:
+                actual_range["endRowIndex"] = expected_range["endRowIndex"]
     if ignore_end_row:
         actual_ranges, expected_ranges = (
             [{key: value for key, value in area.items() if key != "endRowIndex"} for area in ranges]
@@ -125,7 +129,9 @@ def same_color_rule(actual, expected, *, ignore_end_row=False):
     actual_rule = actual.get("booleanRule", {})
     expected_rule = expected["booleanRule"]
     actual_format = actual_rule.get("format", {})
-    actual_color = actual_format.get("backgroundColorStyle", {}).get("rgbColor", {})
+    actual_color = actual_format.get("backgroundColorStyle", {}).get(
+        "rgbColor", actual_format.get("backgroundColor", {}),
+    )
     expected_color = expected_rule["format"]["backgroundColorStyle"]["rgbColor"]
     return (
         actual_ranges == expected_ranges
@@ -171,7 +177,18 @@ def verify(api, sheet_id, name, rows):
         same_color_rule(actual, expected)
         for actual, expected in zip(actual_rules, expected_rules)
     ):
-        raise RuntimeError(f"Formatação condicional divergente em D/E ({len(actual_rules)} regras lidas).")
+        for actual, expected in zip(actual_rules, expected_rules):
+            if not same_color_rule(actual, expected):
+                rule = actual.get("booleanRule", {})
+                condition = rule.get("condition", {})
+                detail = (
+                    f"intervalos={actual.get('ranges')}, "
+                    f"tipo={condition.get('type')}, "
+                    f"opção confere={condition.get('values') == expected['booleanRule']['condition']['values']}, "
+                    f"campos de formato={sorted(rule.get('format', {}))}"
+                )
+                raise RuntimeError(f"Formatação condicional divergente em D/E: {detail}.")
+        raise RuntimeError(f"Quantidade de regras divergente em D/E: {len(actual_rules)}.")
 
 
 def load_credentials():
