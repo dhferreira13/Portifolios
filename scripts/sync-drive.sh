@@ -30,4 +30,13 @@ if git diff --cached --quiet; then
 fi
 summary=$(git diff --cached --shortstat)
 git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Drive: sincronizar arquivos em $(date -u +%FT%TZ)" -m "$summary"
-git push origin HEAD:main
+# A publicação do acervo pode avançar a main durante a transferência.
+for attempt in 1 2 3; do
+  git fetch origin main
+  git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' rebase FETCH_HEAD
+  if git push origin HEAD:main; then
+    exit 0
+  fi
+  sleep "$attempt"
+done
+exit 1

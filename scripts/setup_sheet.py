@@ -1,4 +1,4 @@
-"""Configure and verify the first grid tab of the portfolio spreadsheet."""
+"""Configure and verify the portfolio tab of the portfolio spreadsheet."""
 
 import json
 import os
@@ -8,10 +8,12 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 SPREADSHEET_ID = "1owEOEkvfbH0S_uHOToXR-lxG9Z9gEXzEGXCMhwoaWPk"
-HEADERS = ("Título", "Subtítulo", "Link", "Tipo", "Editoria", "Caso Outros Escreva Aqui")
+SHEET_ID = 0
+LEGACY_HEADERS = ("Título", "Subtítulo", "Link", "Tipo", "Editoria", "Caso Outros Escreva Aqui")
+HEADERS = (*LEGACY_HEADERS[:2], "Veículo", *LEGACY_HEADERS[2:])
 OPTIONS = {
-    3: ("Nota", "Notícia", "Reportagem", "Entrevista"),
-    4: ("Cidades", "Esportes", "Divulgação Científica", "Política", "Outros"),
+    4: ("Nota", "Notícia", "Reportagem", "Entrevista"),
+    5: ("Cidades", "Esportes", "Divulgação Científica", "Política", "Outros"),
 }
 COLORS = (
     {"red": 0.81, "green": 0.89, "blue": 0.99},
@@ -71,7 +73,14 @@ def make_requests(sheet, header_cells):
         for value, label in zip(headers, HEADERS)
     )
     requests = []
-    if any(headers) and not known_header:
+    legacy = tuple(value.get("stringValue", "").strip() for value in headers[:6]) == LEGACY_HEADERS
+    if legacy:
+        requests.append({"insertDimension": {
+            "range": {"sheetId": sheet_id, "dimension": "COLUMNS", "startIndex": 2, "endIndex": 3},
+            "inheritFromBefore": False,
+        }})
+        columns += 1
+    elif any(headers) and not known_header:
         requests.append({"insertDimension": {
             "range": {"sheetId": sheet_id, "dimension": "ROWS", "startIndex": 0, "endIndex": 1},
             "inheritFromBefore": False,
@@ -83,7 +92,7 @@ def make_requests(sheet, header_cells):
             "properties": {
                 "sheetId": sheet_id,
                 "gridProperties": {
-                    "rowCount": rows, "columnCount": max(columns, 6), "frozenRowCount": 1,
+                    "rowCount": rows, "columnCount": max(columns, len(HEADERS)), "frozenRowCount": 1,
                 },
             },
             "fields": "gridProperties(rowCount,columnCount,frozenRowCount)",
@@ -106,8 +115,14 @@ def make_requests(sheet, header_cells):
             "rule": validation(options),
         }})
     rules = list(color_rules(sheet_id, rows))
+    previous_ranges = rules
+    if legacy:
+        previous_ranges = [
+            {**rule, "ranges": [dropdown_range(sheet_id, rule["ranges"][0]["startColumnIndex"] - 1, rows)]}
+            for rule in rules
+        ]
     for index, rule in reversed(list(enumerate(sheet.get("conditionalFormats", [])))):
-        if any(same_color_rule(rule, expected, ignore_end_row=True) for expected in rules):
+        if any(same_color_rule(rule, expected, ignore_end_row=True) for expected in previous_ranges):
             requests.append({"deleteConditionalFormatRule": {"sheetId": sheet_id, "index": index}})
     for index, rule in enumerate(rules):
         requests.append({"addConditionalFormatRule": {"rule": rule, "index": index}})
@@ -144,7 +159,7 @@ def same_color_rule(actual, expected, *, ignore_end_row=False):
 def verify(api, sheet_id, name, rows):
     response = api.get(
         spreadsheetId=SPREADSHEET_ID,
-        ranges=[f"{name}!A1:F1"],
+        ranges=[f"{name}!A1:G1"],
         fields="sheets(properties(sheetId,gridProperties(frozenRowCount)),data(rowData(values("
                "userEnteredValue,userEnteredFormat(textFormat(bold))))))",
     ).execute()
@@ -159,7 +174,7 @@ def verify(api, sheet_id, name, rows):
         raise RuntimeError("Cabeçalho ou congelamento divergente.")
     validations = api.get(
         spreadsheetId=SPREADSHEET_ID,
-        ranges=[f"{name}!D2:E{rows}"],
+        ranges=[f"{name}!E2:F{rows}"],
         fields="sheets(data(rowData(values(dataValidation))))",
     ).execute()
     data_rows = validations["sheets"][0]["data"][0].get("rowData", [])
@@ -168,7 +183,7 @@ def verify(api, sheet_id, name, rows):
         [cell.get("dataValidation") for cell in row.get("values", [])] != expected
         for row in data_rows
     ):
-        raise RuntimeError("Validação divergente em D/E.")
+        raise RuntimeError("Validação divergente em E/F.")
     expected_rules = list(color_rules(sheet_id, rows))
     properties = api.get(spreadsheetId=SPREADSHEET_ID, fields=SHEET_FIELDS).execute()
     full_sheet = next(item for item in properties["sheets"] if item["properties"]["sheetId"] == sheet_id)
@@ -177,7 +192,7 @@ def verify(api, sheet_id, name, rows):
         same_color_rule(actual, expected)
         for actual, expected in zip(actual_rules, expected_rules)
     ):
-        raise RuntimeError("Formatação condicional divergente em D/E.")
+        raise RuntimeError("Formatação condicional divergente em E/F.")
 
 
 def load_credentials():
@@ -203,14 +218,14 @@ def main():
     credentials = load_credentials()
     api = build("sheets", "v4", credentials=credentials, cache_discovery=False).spreadsheets()
     sheets = api.get(spreadsheetId=SPREADSHEET_ID, fields=SHEET_FIELDS).execute()["sheets"]
-    sheet = min(
-        (sheet for sheet in sheets if sheet["properties"]["sheetType"] == "GRID"),
-        key=lambda sheet: sheet["properties"].get("index", 0),
+    sheet = next(
+        sheet for sheet in sheets
+        if sheet["properties"]["sheetType"] == "GRID" and sheet["properties"]["sheetId"] == SHEET_ID
     )
     props = sheet["properties"]
     title = props["title"]
     name = "'" + title.replace("'", "''") + "'"
-    last_column = chr(64 + min(6, props["gridProperties"]["columnCount"]))
+    last_column = chr(64 + min(len(HEADERS), props["gridProperties"]["columnCount"]))
     result = api.get(
         spreadsheetId=SPREADSHEET_ID,
         ranges=[f"{name}!A1:{last_column}1"],
@@ -230,7 +245,7 @@ def main():
         detail = str(error) if isinstance(error, RuntimeError) else type(error).__name__
         print(f"::error::Falha na verificação após a atualização: {detail}")
         raise
-    print(f"OK | A1:F1 + dropdowns D/E aplicados | Aba: {title}")
+    print(f"OK | A1:G1 + dropdowns E/F aplicados | Aba: {title}")
 
 
 if __name__ == "__main__":
