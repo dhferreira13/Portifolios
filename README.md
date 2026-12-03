@@ -24,7 +24,7 @@ Para ativar a atualização no navegador, abra a [planilha](https://docs.google.
 
 | Workflow | Gatilho | Operação |
 | --- | --- | --- |
-| `sync-drive.yml` | Agenda e manual | Espelha o Drive exclusivamente em `drive-mirror/`, com `DRIVE_RCLONE_TOKEN`. |
+| `sync-drive.yml` | Agenda e manual | Espelha o Drive em `drive-mirror/`, com `DRIVE_RCLONE_TOKEN`. Quando o PDF do currículo muda, atualiza `public/cv-thais-teixeira.pdf` e publica o site. |
 | `update-sheet.yml` | Manual | Migra o cabeçalho antigo, formata e verifica os dropdowns, com `GOOGLE_CREDENTIALS`. |
 | `sync-portfolio.yml` | A cada 15 min e manual | Exporta as oito colunas pelo Sheets v4, grava apenas o JSON e chama o deploy quando há mudança ou em execução manual. |
 | `deploy-pages.yml` | Push relevante, manual e chamada interna | Compila a versão estática e publica o artefato no GitHub Pages. |

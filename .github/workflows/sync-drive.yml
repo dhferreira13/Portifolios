@@ -12,6 +12,8 @@ jobs:
   sync:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    outputs:
+      cv_changed: ${{ steps.mirror.outputs.cv_changed }}
     steps:
       - name: Clonar o repositório
         shell: bash
@@ -32,6 +34,7 @@ jobs:
           unzip -q "$archive"
           echo "$RUNNER_TEMP/rclone-v1.76.0-linux-amd64" >> "$GITHUB_PATH"
       - name: Atualizar o espelho
+        id: mirror
         shell: bash
         env:
           RCLONE_CONFIG_PORTFOLIOS_TOKEN: ${{ secrets.DRIVE_RCLONE_TOKEN }}
@@ -39,3 +42,11 @@ jobs:
         working-directory: mirror-checkout
         run: bash scripts/sync-drive.sh
 
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.cv_changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml

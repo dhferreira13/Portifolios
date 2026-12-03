@@ -23,8 +23,23 @@ if find "$snapshot" -type f -size +100M -print -quit | grep -q .; then
   echo 'O espelho contém um arquivo acima de 100 MiB.' >&2
   exit 1
 fi
+cv_path='Thaís/Thais Teixeira - Currículo  .pdf'
+public_cv='public/cv-thais-teixeira.pdf'
+cv_changed=false
+if [[ -f "$snapshot/$cv_path" && "$(head -c 5 "$snapshot/$cv_path")" != '%PDF-' ]]; then
+  echo 'O currículo no Drive não contém um PDF válido.' >&2
+  exit 1
+fi
 rsync -a --delete -- "$snapshot/" drive-mirror/
 git -c core.autocrlf=false add -A -f -- drive-mirror
+if [[ -f "drive-mirror/$cv_path" ]]; then
+  mkdir -p public
+  cp -- "drive-mirror/$cv_path" "$public_cv"
+  git add -- "$public_cv"
+  if ! git diff --cached --quiet -- "$public_cv"; then
+    cv_changed=true
+  fi
+fi
 if git diff --cached --quiet; then
   exit 0
 fi
@@ -35,6 +50,9 @@ for attempt in 1 2 3; do
   git fetch origin main
   git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' rebase FETCH_HEAD
   if git push origin HEAD:main; then
+    if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+      echo "cv_changed=$cv_changed" >> "$GITHUB_OUTPUT"
+    fi
     exit 0
   fi
   sleep "$attempt"

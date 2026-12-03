@@ -1,15 +1,37 @@
 // Preencha apenas com contatos profissionais autorizados.
 export const profile = {
   name: 'Thaís Teixeira',
+  fullName: 'Thaís Cristina Teixeira',
   role: 'Jornalista',
   institution: { acronym: 'UFG', name: 'Universidade Federal de Goiás' },
   bio: {
-    introduction: 'Sou Thaís Teixeira, jornalista. Neste portfólio, reúno matérias publicadas e registros do meu trabalho.',
-    background: [
-      'Minha trajetória no jornalismo passa pela Universidade Federal de Goiás (UFG).',
-      'Meu acervo reúne coberturas de esportes e de outros temas de interesse público em Goiás.',
+    introduction: 'Sou Thaís Cristina Teixeira, graduanda em Jornalismo pela Universidade Federal de Goiás (UFG).',
+    education: '8º período de Jornalismo, com previsão de conclusão em 2026.',
+    experience: [
+      {
+        organization: 'Secretaria de Comunicação da UFG (Secom)',
+        period: 'Jan 2026 – atual',
+        description: 'Redação, cobertura de eventos, atendimento à imprensa e participação em campanhas institucionais e gravações de vídeo.',
+      },
+      {
+        organization: 'Jornal O Hoje',
+        period: 'Mai 2024 – Jun 2025',
+        description: 'Repórter no impresso e na web nas editorias de Cidades e Esportes. Setorista do Goiás Esporte Clube, com cobertura de treinos e entrevistas coletivas.',
+      },
+      {
+        organization: 'Rádio UFG',
+        period: '2023 – 2025',
+        description: 'Redação e ancoragem nos programas Estação Esportiva e Jornalismo Cultural.',
+      },
+      {
+        organization: 'Projeto de Pesquisa e Extensão Doutores da Bola',
+        period: 'Mar 2023 – atual',
+        description: 'Produção e edição multimídia, criação de roteiros, apresentação e transmissões ao vivo de eventos esportivos.',
+      },
     ],
+    skills: 'Fotojornalismo, criação de roteiros, gravação e edição de vídeos, jornalismo esportivo e cobertura multiplataforma.',
   },
+  resume: { url: './cv-thais-teixeira.pdf', filename: 'Thais-Teixeira-Curriculo.pdf' },
   description: 'Portfólio de Thaís Teixeira, jornalista. Explore o acervo de matérias, reportagens e entrevistas.',
   keywords: ['Thaís Teixeira', 'jornalismo', 'portfólio jornalístico', 'reportagens', 'entrevistas'],
   pagesUrl: 'https://dhferreira13.github.io/Portifolios/',
@@ -24,13 +46,13 @@ export const profile = {
       caption: 'Imagem editorial de apresentação',
     },
   ],
-  phone: { label: '(ddd) 9 9999-9999', number: '' }, // Número internacional, como +55…
+  phone: { label: '(62) 98465-9561', number: '+5562984659561' },
   contactText: 'Para conversar sobre pautas, projetos editoriais e oportunidades.',
   // Use apenas o hostname, sem https:// ou barra. O build gera dist/CNAME.
   domain: '',
   contacts: {
-    email: '', // Endereço sem mailto:
-    whatsapp: '', // URL completa, como https://wa.me/…
+    email: 'thaiscristinateixeira99@gmail.com', // Endereço sem mailto:
+    whatsapp: 'https://wa.me/5562984659561',
     linkedin: '',
     instagram: '',
   },

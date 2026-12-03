@@ -195,3 +195,19 @@ footer { border-top: 1px solid rgb(255 247 234 / .4); }
   .about-content { grid-template-columns: minmax(0, 1fr); }
   .article-card-wide .card-meta { flex-basis: 100%; }
 }
+
+.about-intro + h3 { margin-top: 1.15em; }
+.experience-list { display: grid; gap: 13px; margin: 10px 0 20px; padding-left: 0; list-style: none; }
+.experience-list li { border-left: 2px solid var(--navy); padding-left: 12px; }
+.experience-list h4 { font-weight: 700; }
+.experience-period { font-size: .9rem; }
+.experience-list .experience-period + p { margin-top: .14em; }
+.cv-download {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-width: 44px; min-height: 44px; margin-top: 16px; padding: 8px 14px;
+  border: 1px solid var(--navy); background: var(--navy); color: var(--cream);
+  font-weight: 700; transition: transform .18s ease, box-shadow .18s ease;
+}
+.contact .cv-download { border-color: var(--cream); }
+.cv-download:hover { transform: translateY(-2px); box-shadow: 0 3px 0 var(--line); }
+.cv-download:active { transform: translateY(0); }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useScroll } from 'motion/react'
-import { ArrowRight, Mail, MessageCircle, Phone, Search, Menu, X, Copy, Funnel } from 'lucide-react'
+import { ArrowRight, Mail, MessageCircle, Phone, Search, Menu, X, Copy, Funnel, Download } from 'lucide-react'
 import { profile } from './config/profile'
 import { type Article, deskLabel, desks, livePortfolio, safeUrl, searchKey, snapshot, types } from './portfolio'
 
@@ -68,6 +68,14 @@ function Header() {
   )
 }
 
+function ResumeDownload() {
+  return (
+    <a className="cv-download" href={profile.resume.url} download={profile.resume.filename}>
+      <Download size={20} aria-hidden="true" /> Baixar Currículo (PDF)
+    </a>
+  )
+}
+
 function ContactSection() {
   const [feedback, setFeedback] = useState('')
   async function copyEmail() {
@@ -81,7 +89,7 @@ function ContactSection() {
   return (
     <section className="contact" id="contato" aria-labelledby="contact-title" tabIndex={-1}>
       <div className="shell contact-inner">
-        <div><h2 id="contact-title">Contato</h2><p>{profile.contactText}</p></div>
+        <div><h2 id="contact-title">Contato</h2><p>{profile.contactText}</p><ResumeDownload /></div>
         <div>
           <ContactIcons />
           <ul className="contact-details">
@@ -402,10 +410,25 @@ export function App() {
           <div className="shell">
             <div className="section-heading"><h2 id="about-title">Sobre mim</h2></div>
             <div className="about-content">
-              <p className="about-intro">{profile.bio.introduction}</p>
               <div>
-                <h3>Formação e trajetória</h3>
-                {profile.bio.background.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                <p className="about-intro">{profile.bio.introduction}</p>
+                <h3>Formação</h3>
+                <p>{profile.bio.education}</p>
+                <ResumeDownload />
+              </div>
+              <div>
+                <h3>Experiência profissional</h3>
+                <ul className="experience-list">
+                  {profile.bio.experience.map(job => (
+                    <li key={job.organization}>
+                      <h4>{job.organization}</h4>
+                      <p className="experience-period">{job.period}</p>
+                      <p>{job.description}</p>
+                    </li>
+                  ))}
+                </ul>
+                <h3>Competências e qualificações</h3>
+                <p>{profile.bio.skills}</p>
               </div>
             </div>
           </div>

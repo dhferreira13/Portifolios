@@ -25,6 +25,7 @@ const structuredData = {
       '@type': 'Person',
       '@id': `${canonical}#thais-teixeira`,
       name: profile.name,
+      alternateName: profile.fullName,
       jobTitle: profile.role,
       description: profile.description,
       affiliation: { '@type': 'CollegeOrUniversity', name: profile.institution.name, alternateName: profile.institution.acronym },
