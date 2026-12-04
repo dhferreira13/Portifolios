@@ -17,7 +17,7 @@
     "type": "Notícia",
     "desk": "Esportes",
     "customDesk": "",
-    "highlight": ""
+    "highlight": "Sim"
   },
   {
     "title": "“Uma vitória em clássico nesse momento é tudo que o Atlético precisa”, declara Mancini",
@@ -37,7 +37,7 @@
     "type": "Notícia",
     "desk": "Esportes",
     "customDesk": "",
-    "highlight": ""
+    "highlight": "Sim"
   },
   {
     "title": "Goiás vende mais de 30 mil ingressos para a final da Copa Verde 2025",
@@ -67,7 +67,7 @@
     "type": "Reportagem",
     "desk": "Outros",
     "customDesk": "Meio Ambiente",
-    "highlight": ""
+    "highlight": "Sim"
   },
   {
     "title": "Apesar de ver erros no Goiás, Mancini admite melhora do time",
@@ -117,7 +117,7 @@
     "type": "Notícia",
     "desk": "Esportes",
     "customDesk": "",
-    "highlight": ""
+    "highlight": "Sim"
   },
   {
     "title": "De virada, Goiás vence o Atlético por 2×1",
@@ -138,5 +138,45 @@
     "desk": "Cidades",
     "customDesk": "",
     "highlight": ""
+  },
+  {
+    "title": "O que é água supercrítica e como ela pode tratar resíduos líquidos contaminados com fármacos",
+    "subtitle": "Estudo da UFG observou que, além de limpar a água, processo produz gás hidrogênio",
+    "outlet": "Jornal UFG",
+    "url": "https://jornalufg.ufg.br/noticia/o-que-e-agua-supercritica-e-como-ela-pode-tratar-residuos-liquidos-contaminados-com-farmacos",
+    "type": "Notícia",
+    "desk": "Divulgação Científica",
+    "customDesk": "",
+    "highlight": "Sim"
+  },
+  {
+    "title": "Pesquisa aponta que 80% dos trabalhadores da escala 6x1 não veem chance de progresso material",
+    "subtitle": "Estudo conduzido pela UFG já ouviu mais de 3 mil pessoas de todo o Brasil",
+    "outlet": "Jornal UFG",
+    "url": "https://jornal.ufg.br/n/190373-pesquisa-aponta-que-80-dos-trabalhadores-da-escala-6x1-nao-veem-chance-de-progresso-material",
+    "type": "Notícia",
+    "desk": "Cidades",
+    "customDesk": "",
+    "highlight": "Sim"
+  },
+  {
+    "title": "Pesquisa aborda uso do cinema como resistência à ditadura em Goiás",
+    "subtitle": "Dissertação analisa filme produzido para denunciar repressão, precariedade e influência estrangeira",
+    "outlet": "Jornal UFG",
+    "url": "https://jornal.ufg.br/n/199940-pesquisa-aborda-uso-do-cinema-como-resistencia-a-ditadura-em-goias",
+    "type": "Notícia",
+    "desk": "Divulgação Científica",
+    "customDesk": "",
+    "highlight": ""
+  },
+  {
+    "title": "Envelhecimento em pauta: Núcleo UFG 60+ realiza segundo simpósio interdisciplinar",
+    "subtitle": "Evento teve paineis de conversas mediadas, feira da amizade e projetos da UFG sobre envelhecimento",
+    "outlet": "Jornal UFG",
+    "url": "https://envelhecimento.ufg.br/n/205711-envelhecimento-em-pauta-nucleo-ufg-60-realiza-segundo-simposio-interdisciplinar?atr=pt-BR&locale=pt-BR",
+    "type": "Notícia",
+    "desk": "Cidades",
+    "customDesk": "",
+    "highlight": "Sim"
   }
 ]
